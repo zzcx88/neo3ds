@@ -294,8 +294,8 @@ await t('bioschoice/automatic-choice-never-reports-an-override', async () => {
   for (const picked of [
     resolveBios({ hasAes: false, hasMvs: true, startMvs: null }),
     resolveBios({ hasAes: true, hasMvs: false, startMvs: null }),
-    resolveBios({ hasAes: false, hasMvs: true, startMvs: null, needsMvs: true }),
-    resolveBios({ hasAes: true, hasMvs: false, startMvs: null, needsMvs: true }),
+    resolveBios({ hasAes: false, hasMvs: true, startMvs: null, preferMvs: true }),
+    resolveBios({ hasAes: true, hasMvs: false, startMvs: null, preferMvs: true }),
   ]) {
     if (picked.overridden !== null) throw new Error('AUTO reported an override: ' + JSON.stringify(picked));
   }
@@ -304,7 +304,7 @@ await t('bioschoice/automatic-choice-never-reports-an-override', async () => {
 await t('bioschoice/automatic-choice-prefers-aes-then-the-cart-rule', async () => {
   const { resolveBios } = await import('./bioschoice.js');
   if (resolveBios({ hasAes: true, hasMvs: true, startMvs: null }).mvs !== false) throw new Error('auto should pick AES');
-  if (resolveBios({ hasAes: true, hasMvs: true, startMvs: null, needsMvs: true }).mvs !== true) throw new Error('auto should honour needsMvs');
+  if (resolveBios({ hasAes: true, hasMvs: true, startMvs: null, preferMvs: true }).mvs !== true) throw new Error('auto should honour preferMvs');
 });
 
 // ── #202 BIOS profile: central directory only, known slots, sfix/lo ─────────

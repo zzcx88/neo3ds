@@ -186,6 +186,8 @@ static void draw_menu(int cursor, const char *status) {
 
 // #418: the System row does nothing when this build has only one BIOS. Returning the
 // note lets the caller show it in the status area instead of a row that looks stuck.
+// The status area is 144 px (18 characters), so this stays shorter than the main
+// screen's line; the row's "only" suffix already says what to do about it.
 static const char *change(int item, int step) {
 	if (item < NBUTTONS) map[item] = (map[item] + step + NACTIONS) % NACTIONS;
 	else if (item == ITEM_BIOS) {

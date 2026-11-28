@@ -25,10 +25,10 @@ public static class BiosChoice
     /// <param name="hasAes">neogeo.zip holds a home BIOS chip (neo-epo.bin / neo-po.bin)</param>
     /// <param name="hasMvs">neogeo.zip holds an arcade BIOS chip</param>
     /// <param name="startMvs">converter choice: true = MVS, false = AES, null = automatic</param>
-    /// <param name="needsMvs">the cart only works on the arcade BIOS</param>
-    public static Result Resolve(bool hasAes, bool hasMvs, bool? startMvs, bool needsMvs)
+    /// <param name="preferMvs">the cart only works on the arcade BIOS (or the dev override asks for it)</param>
+    public static Result Resolve(bool hasAes, bool hasMvs, bool? startMvs, bool preferMvs)
     {
-        var mvs = hasMvs && (!hasAes || (startMvs ?? needsMvs));
+        var mvs = hasMvs && (!hasAes || (startMvs ?? preferMvs));
         // An explicit choice is only overridden when the other BIOS is actually the one
         // being packed: with neither chip present the caller has already failed.
         var overridden = startMvs == null ? Override.None

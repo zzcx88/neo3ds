@@ -12,11 +12,11 @@ public sealed class BiosChoiceTests
     [Fact]
     public void BothChips_ChoiceIsHonoured()
     {
-        var aes = BiosChoice.Resolve(hasAes: true, hasMvs: true, startMvs: false, needsMvs: false);
+        var aes = BiosChoice.Resolve(hasAes: true, hasMvs: true, startMvs: false, preferMvs: false);
         Assert.False(aes.Mvs);
         Assert.Equal(BiosChoice.Override.None, aes.Overridden);
 
-        var mvs = BiosChoice.Resolve(hasAes: true, hasMvs: true, startMvs: true, needsMvs: false);
+        var mvs = BiosChoice.Resolve(hasAes: true, hasMvs: true, startMvs: true, preferMvs: false);
         Assert.True(mvs.Mvs);
         Assert.Equal(BiosChoice.Override.None, mvs.Overridden);
     }
@@ -25,7 +25,7 @@ public sealed class BiosChoiceTests
     public void AesPickedWithoutAnAesChip_FallsBackAndReports()
     {
         // #417: the reported case.
-        var r = BiosChoice.Resolve(hasAes: false, hasMvs: true, startMvs: false, needsMvs: false);
+        var r = BiosChoice.Resolve(hasAes: false, hasMvs: true, startMvs: false, preferMvs: false);
         Assert.True(r.Mvs);
         Assert.Equal(BiosChoice.Override.Aes, r.Overridden);
     }
@@ -33,7 +33,7 @@ public sealed class BiosChoiceTests
     [Fact]
     public void MvsPickedWithoutAnMvsChip_FallsBackAndReports()
     {
-        var r = BiosChoice.Resolve(hasAes: true, hasMvs: false, startMvs: true, needsMvs: false);
+        var r = BiosChoice.Resolve(hasAes: true, hasMvs: false, startMvs: true, preferMvs: false);
         Assert.False(r.Mvs);
         Assert.Equal(BiosChoice.Override.Mvs, r.Overridden);
     }
@@ -43,18 +43,18 @@ public sealed class BiosChoiceTests
     [InlineData(true, false, false)]
     [InlineData(false, true, true)]
     [InlineData(true, false, true)]
-    public void AutomaticChoice_NeverReportsAnOverride(bool hasAes, bool hasMvs, bool needsMvs)
+    public void AutomaticChoice_NeverReportsAnOverride(bool hasAes, bool hasMvs, bool preferMvs)
     {
         // AUTO is not a promise the converter can break, so a lone chip is not news.
-        var r = BiosChoice.Resolve(hasAes, hasMvs, startMvs: null, needsMvs);
+        var r = BiosChoice.Resolve(hasAes, hasMvs, startMvs: null, preferMvs);
         Assert.Equal(BiosChoice.Override.None, r.Overridden);
     }
 
     [Fact]
     public void AutomaticChoice_PrefersAesThenTheCartRule()
     {
-        Assert.False(BiosChoice.Resolve(true, true, null, needsMvs: false).Mvs);
-        Assert.True(BiosChoice.Resolve(true, true, null, needsMvs: true).Mvs);
+        Assert.False(BiosChoice.Resolve(true, true, null, preferMvs: false).Mvs);
+        Assert.True(BiosChoice.Resolve(true, true, null, preferMvs: true).Mvs);
     }
 
     [Fact]

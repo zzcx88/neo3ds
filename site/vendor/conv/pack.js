@@ -72,7 +72,7 @@ export async function writeGameFiles(game, rom, biosZip, zstd, opts = {}) {
   // ignores an explicit System pick is how #417 happened. The warning rides back in
   // `stats.system`: the page's log only keeps progress *detail* lines, and a detail
   // line carrying user-facing advice would be overwritten by the next progress message.
-  const choice = resolveBios({ hasAes: aes != null, hasMvs: mvs != null, startMvs, needsMvs: GameDb.needsMvsBios(game) });
+  const choice = resolveBios({ hasAes: aes != null, hasMvs: mvs != null, startMvs, preferMvs: GameDb.needsMvsBios(game) });
   const mvsFirst = choice.mvs;
   out.set('biosmode.bin', new Uint8Array([mvsFirst ? 1 : 0]));
   log(mvsFirst ? '  System: MVS (arcade)' : '  System: AES (home)');
@@ -81,7 +81,9 @@ export async function writeGameFiles(game, rom, biosZip, zstd, opts = {}) {
     const want = choice.overridden === 'aes' ? 'AES' : 'MVS';
     const expected = choice.overridden === 'aes' ? GameDb.aesBios(region) : GameDb.mvsBios(region);
     const missing = expected.map((b) => b.name);
-    log(`  System: ${want} picked, but neogeo.zip has no ${want} BIOS (${missing.join(' / ')}): built for ${mvsFirst ? 'MVS' : 'AES'} instead.`);
+    // The ⚠ keeps this line out of the page's BIOS_LOG filter (convert.js), which would
+    // otherwise print the same fact twice: once here in English, once localised below.
+    log(`  ⚠ System: ${want} picked, but neogeo.zip has no ${want} BIOS (${missing.join(' / ')}): built for ${mvsFirst ? 'MVS' : 'AES'} instead.`);
     system = { requested: want, built: mvsFirst ? 'MVS' : 'AES', missing };
   }
   if (aes) out.set('bios_aes.bin', bios.read(aes));

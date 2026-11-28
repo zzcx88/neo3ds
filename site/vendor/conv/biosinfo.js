@@ -28,6 +28,21 @@ const slotStatus = (entries, f) => {
   return nameMatches(entries, f) ? 'mismatch' : 'missing';
 };
 
+// #418: the catalog chips a dropped neogeo.zip does not have, split by system, so the
+// pre-Convert hint can name what to add instead of only saying a BIOS is missing.
+// Index-only, like the profile: nothing is inflated.
+export function missingBios(profile, table = BIOS_TABLE) {
+  if (!profile?.present) return { aes: [], mvs: [] };
+  const known = new Set([...(profile.aes ?? []), ...(profile.mvs ?? []), ...(profile.mismatch ?? [])]
+    .map((f) => String(f.name).toLowerCase()));
+  const aes = [], mvs = [];
+  for (const f of table.chips ?? []) {
+    if (known.has(f.name.toLowerCase())) continue;
+    (GameDb.isAesBios(f) ? aes : mvs).push(f.name);
+  }
+  return { aes, mvs };
+}
+
 export function biosProfile(zip, table = BIOS_TABLE) {
   const entries = zip.meta();
   const chips = table.chips ?? [];

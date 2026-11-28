@@ -12,14 +12,14 @@
  * @param {boolean} opts.hasAes  neogeo.zip holds an AES BIOS chip (neo-epo.bin / neo-po.bin)
  * @param {boolean} opts.hasMvs  neogeo.zip holds an MVS (arcade) BIOS chip
  * @param {boolean|null} opts.startMvs  converter choice: true = MVS, false = AES, null = automatic
- * @param {boolean} opts.needsMvs  the cart only works on the arcade BIOS
+ * @param {boolean} opts.preferMvs  the cart only works on the arcade BIOS (or a dev override asks for it)
  * @returns {{ mvs: boolean, overridden: 'aes'|'mvs'|null }}
  *   `mvs` is what the build boots; `overridden` names the system the user asked for
  *   when its chip was missing. Automatic picks never report an override.
  */
-export function resolveBios({ hasAes, hasMvs, startMvs = null, needsMvs = false }) {
+export function resolveBios({ hasAes, hasMvs, startMvs = null, preferMvs = false }) {
   const automatic = startMvs == null;
-  const mvs = hasMvs && (!hasAes || (startMvs ?? needsMvs));
+  const mvs = hasMvs && (!hasAes || (startMvs ?? preferMvs));
   // An explicit choice is only overridden when the other BIOS is actually the one
   // being packed: with neither chip present the caller has already failed.
   const overridden = automatic ? null

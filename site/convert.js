@@ -19,6 +19,7 @@ import { buildReport, failuresFrom, PENDING_KEY } from './vendor/conv/report.js'
 import { batchFailureText, failureMessage } from './vendor/conv/messages.js';
 import { results as resultStore } from './vendor/conv/resultstore.js';
 import { resolveBios } from './vendor/conv/bioschoice.js';
+import { missingBios } from './vendor/conv/biosinfo.js';
 
 const $ = (id) => document.getElementById(id);
 // #242: the launcher CIA is downloaded from download.html; old ?mode=launcher links land there.
@@ -753,7 +754,7 @@ function resetCheckModel() {
   batch = null; batchSource = null; singleRow = null;
   batchStarted = false; readyIndexes = [];
   selectedIndex = -1;
-  checkRows = null; checkFiles = null; checkBios = null; checkError = ''; checkShape = false;
+  checkRows = null; checkFiles = null; checkBios = null; biosGaps = { aes: [], mvs: [] }; checkError = ''; checkShape = false;
 }
 
 // #143: every mode that converts a game gets the same romset check, including
@@ -782,6 +783,7 @@ function startCheck() {
       checkProgress = null;
       checkRows = rows;
       checkBios = bios ?? null;
+      biosGaps = missingBios(bios);
       checkShape = wantsBatch();
       batchSource = rows;
       batch = checkShape ? createBatch(rows) : null;
@@ -1266,6 +1268,10 @@ function refreshRun() {
   paintSystemHint();
 }
 
+// #418: chips the dropped neogeo.zip lacks, per system. Separate from checkBios because
+// only this hint needs them, and a stale pair after a new drop would name old files.
+let biosGaps = { aes: [], mvs: [] };
+
 // #418: the System pick and the dropped neogeo.zip can disagree, and the build
 // silently follows the ZIP. Say so before Convert instead of after, where the only
 // trace used to be one neutral log line. Uses the same rule the worker runs
@@ -1278,18 +1284,22 @@ function paintSystemHint() {
   let text = '';
   // No profile yet (no neogeo.zip, unreadable zip, or preflight running): the list
   // above already explains a missing BIOS, so stay quiet rather than guess.
-  if (profile?.aes && picked !== 'auto') {
+  if (profile?.present && picked !== 'auto') {
+    const startMvs = picked !== 'aes'; // only 'auto' stays out of this branch
     const { overridden } = resolveBios({
       hasAes: profile.aes.length > 0,
       hasMvs: profile.mvs.length > 0,
-      startMvs: picked === 'aes' ? false : true,
+      startMvs,
     });
     if (overridden) {
-      const want = picked === 'aes' ? 'AES' : 'MVS';
-      const built = picked === 'aes' ? 'MVS' : 'AES';
-      text = t(
-        `neogeo.zip에 ${want} 바이오스가 없습니다. 이번 변환은 ${built}로 만듭니다.`,
-        `neogeo.zip has no ${want} BIOS. These files will be built for ${built}.`);
+      // Name the catalog chips that are missing, so the reader can go and add the
+      // right file instead of only learning that something is absent.
+      const chips = (overridden === 'aes' ? biosGaps.aes : biosGaps.mvs).join(' / ') || '?';
+      text = startMvs
+        ? t(`neogeo.zip에 MVS 바이오스가 없습니다 (${chips}). 이번 변환은 AES로 만듭니다.`,
+            `neogeo.zip has no MVS BIOS (${chips}). These files will be built for AES.`)
+        : t(`neogeo.zip에 AES 바이오스가 없습니다 (${chips}). 이번 변환은 MVS로 만듭니다.`,
+            `neogeo.zip has no AES BIOS (${chips}). These files will be built for MVS.`);
     }
   }
   el.textContent = text;
@@ -1308,8 +1318,8 @@ document.querySelectorAll('input[name="gateMode"]').forEach((r) => r.addEventLis
 syncOutput(); // initial state: no files -> everything hidden
 input.addEventListener('change', () => ingest(input.files));
 // #418: a System pick already made stays put while the ZIP changes, so the hint
-// must follow both the pick and the newly read BIOS profile.
-for (const id of ['gateSystem', 'gateRegion']) $(id).addEventListener('change', paintSystemHint);
+// must follow the pick as well as the newly read BIOS profile.
+$('gateSystem').addEventListener('change', paintSystemHint);
 for (const ev of ['dragover', 'dragenter']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
 for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); });
 drop.addEventListener('drop', (e) => {
