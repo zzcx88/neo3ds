@@ -83,10 +83,17 @@ public static class RomPack
         WriteOrDelete(Path.Combine(gameDir, "bios_mvs.bin"), mvs == null ? null : bios.Read(mvs));
         WriteOrDelete(Path.Combine(gameDir, "sfix.bin"), mvs == null ? null : bios.Read(GameDb.BiosFix));
         // Dev aid: NEO3DS_MVS_BIOS starts on the MVS BIOS, to match MAME's default (euro MVS) when comparing.
-        bool mvsFirst = startMvs ?? (GameDb.NeedsMvsBios(game) || Environment.GetEnvironmentVariable("NEO3DS_MVS_BIOS") != null);
-        mvsFirst = mvs != null && (aes == null || mvsFirst);
+        var autoMvs = GameDb.NeedsMvsBios(game) || Environment.GetEnvironmentVariable("NEO3DS_MVS_BIOS") != null;
+        // #418: the picked System is not a promise when neogeo.zip lacks that BIOS. Falling back
+        // is right; doing it silently is what #417 ran into, so say it in the log either way.
+        var choice = BiosChoice.Resolve(aes != null, mvs != null, startMvs, autoMvs);
+        var mvsFirst = choice.Mvs;
         File.WriteAllBytes(Path.Combine(gameDir, "biosmode.bin"), new[] { (byte)(mvsFirst ? 1 : 0) });
         log(mvsFirst ? L("  시스템: MVS (아케이드)", "  System: MVS (arcade)") : L("  시스템: AES (가정용)", "  System: AES (home)"));
+        if (BiosChoice.Warning(choice.Overridden,
+                string.Join(" / ", GameDb.AesBios(region).Select(b => b.Name)),
+                string.Join(" / ", GameDb.MvsBios(region).Select(b => b.Name))) is { } warning)
+            log(warning);
         File.Delete(Path.Combine(gameDir, "bios.bin"));
         File.WriteAllBytes(Path.Combine(gameDir, "lo.bin"), bios.Read(GameDb.ZoomTable));
 

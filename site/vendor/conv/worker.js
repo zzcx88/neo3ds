@@ -247,6 +247,8 @@ async function buildOneCapture(db, files, forceZip, opts, post) {
 
 // #125: `rom` is the user's zip base name (download only); `set` is the public
 // catalog's romset name, the only game identifier the page may send.
+// #418: `system` is {requested, built, missing} only when an explicit System pick
+// could not be honoured, so the page can warn without parsing log text.
 function packStats(zipName, title, tid, set, stats, binSize) {
   return {
     rom: zipName, title, titleId: tid, set, tiles: stats.tiles,
@@ -254,5 +256,6 @@ function packStats(zipName, title, tid, set, stats, binSize) {
     spritePackedMB: +(stats.packed / 1048576).toFixed(1),
     totalMB: +(stats.total / 1048576).toFixed(1),
     ciaMB: +(binSize / 1048576).toFixed(1),
+    system: stats.system ?? null,
   };
 }

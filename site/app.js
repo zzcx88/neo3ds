@@ -275,7 +275,7 @@ const EN = {
   'man.bottomCap': 'The bottom screen in a game',
   'man.b.keys': 'Opens the key config screen (the game pauses)',
   'man.b.turbo': 'Each tap cycles turbo: off, A, B, X, Y',
-  'man.b.system': 'Switches between the home (AES) and arcade (MVS) BIOS. Tap twice and the game restarts on that BIOS',
+  'man.b.system': 'Switches between the home (AES) and arcade (MVS) BIOS. Tap twice and the game restarts on that BIOS. Switching needs both BIOSes, so a neogeo.zip with only one builds a game that stays on it.',
   'man.b.diag': 'FPS, per-core time and memory use, once a second. Touch to go back',
   'man.b.restart': 'Hold until the yellow bar fills. Same as switching the console off and on; cartridge saves are kept',
   'man.b.service': 'MVS BIOS service menu (difficulty, credits, hardware tests). MVS only',

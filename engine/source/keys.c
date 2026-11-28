@@ -184,14 +184,18 @@ static void draw_menu(int cursor, const char *status) {
 	ui_flush();
 }
 
-static void change(int item, int step) {
+// #418: the System row does nothing when this build has only one BIOS. Returning the
+// note lets the caller show it in the status area instead of a row that looks stuck.
+static const char *change(int item, int step) {
 	if (item < NBUTTONS) map[item] = (map[item] + step + NACTIONS) % NACTIONS;
 	else if (item == ITEM_BIOS) {
-		if (loader_has_bios(!keys_bios_mvs())) bios = keys_bios_mvs() ? 1 : 2;
+		if (!loader_has_bios(!keys_bios_mvs())) return keys_bios_mvs() ? "No AES BIOS" : "No MVS BIOS";
+		bios = keys_bios_mvs() ? 1 : 2;
 	} else if (item == ITEM_TURBO) {
 		int t = (turbo_index() + step + TURBO_BUTTONS + 1) % (TURBO_BUTTONS + 1);
 		keys_turbo = t ? buttons[t - 1].key : 0;
 	} else if (item == ITEM_SCREEN) keys_full_screen = !keys_full_screen;
+	return NULL;
 }
 
 void keys_menu(void) {
@@ -213,7 +217,7 @@ void keys_menu(void) {
 			moved = cursor;
 			cursor = (cursor + ((rep & KEY_UP) ? NITEMS - 1 : 1)) % NITEMS;
 		} else if ((rep & (KEY_LEFT | KEY_RIGHT)) && cursor < NROWS) {
-			change(cursor, (rep & KEY_LEFT) ? -1 : 1);
+			status = change(cursor, (rep & KEY_LEFT) ? -1 : 1); /* #418: NULL unless the row refused */
 			changed = cursor;
 		} else if (down & KEY_A) activate = true;
 		else if (down & KEY_B) {
@@ -223,9 +227,11 @@ void keys_menu(void) {
 			touchPosition t;
 			ui_touch_read(&t);
 			for (int i = 0; i < NROWS; i++) {
-				if (ui_hit(row_rect(i, left_arrow), t.px, t.py)) change(i, -1), changed = i;
-				else if (ui_hit(row_rect(i, right_arrow), t.px, t.py)) change(i, 1), changed = i;
+				const char *note = NULL;
+				if (ui_hit(row_rect(i, left_arrow), t.px, t.py)) note = change(i, -1), changed = i;
+				else if (ui_hit(row_rect(i, right_arrow), t.px, t.py)) note = change(i, 1), changed = i;
 				else if (t.py >= ROW_Y + i * ROW_H && t.py < ROW_Y + (i + 1) * ROW_H) changed = i;
+				if (note) status = note;
 				if (changed == i && cursor != i) moved = cursor, cursor = i;
 			}
 			for (int b = 0; b < 2; b++)
@@ -237,7 +243,7 @@ void keys_menu(void) {
 		}
 		if (activate) {
 			if (cursor < NROWS) {
-				change(cursor, 1);
+				if (const char *note = change(cursor, 1)) status = note;
 				changed = cursor;
 			} else if (cursor == ITEM_DEFAULT) {
 				memcpy(map, default_map, sizeof map);

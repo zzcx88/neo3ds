@@ -262,6 +262,51 @@ await t('zipset/truncated-zip-throws', async () => {
   if (code !== 'zip-corrupt') throw new Error('code: ' + code);
 });
 
+// ── #418 which BIOS a build starts on, and whether the choice was overridden ──
+// The rule itself (fall back to the only BIOS present) is intended; the bug was
+// silence. These cases pin both halves: what boots, and when to warn.
+await t('bioschoice/resolve-follows-the-choice-when-both-chips-are-there', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  const aes = resolveBios({ hasAes: true, hasMvs: true, startMvs: false });
+  if (aes.mvs !== false || aes.overridden !== null) throw new Error('AES: ' + JSON.stringify(aes));
+  const mvs = resolveBios({ hasAes: true, hasMvs: true, startMvs: true });
+  if (mvs.mvs !== true || mvs.overridden !== null) throw new Error('MVS: ' + JSON.stringify(mvs));
+});
+
+await t('bioschoice/resolve-reports-an-overridden-aes-choice', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  // #417: the reported case. AES chip absent, MVS chip present, user picked AES.
+  const r = resolveBios({ hasAes: false, hasMvs: true, startMvs: false });
+  if (r.mvs !== true) throw new Error('should fall back to MVS: ' + JSON.stringify(r));
+  if (r.overridden !== 'aes') throw new Error('should report aes: ' + JSON.stringify(r));
+});
+
+await t('bioschoice/resolve-reports-an-overridden-mvs-choice', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  const r = resolveBios({ hasAes: true, hasMvs: false, startMvs: true });
+  if (r.mvs !== false) throw new Error('should fall back to AES: ' + JSON.stringify(r));
+  if (r.overridden !== 'mvs') throw new Error('should report mvs: ' + JSON.stringify(r));
+});
+
+await t('bioschoice/automatic-choice-never-reports-an-override', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  // AUTO is not a promise the converter can break, so a lone chip is not news.
+  for (const picked of [
+    resolveBios({ hasAes: false, hasMvs: true, startMvs: null }),
+    resolveBios({ hasAes: true, hasMvs: false, startMvs: null }),
+    resolveBios({ hasAes: false, hasMvs: true, startMvs: null, needsMvs: true }),
+    resolveBios({ hasAes: true, hasMvs: false, startMvs: null, needsMvs: true }),
+  ]) {
+    if (picked.overridden !== null) throw new Error('AUTO reported an override: ' + JSON.stringify(picked));
+  }
+});
+
+await t('bioschoice/automatic-choice-prefers-aes-then-the-cart-rule', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  if (resolveBios({ hasAes: true, hasMvs: true, startMvs: null }).mvs !== false) throw new Error('auto should pick AES');
+  if (resolveBios({ hasAes: true, hasMvs: true, startMvs: null, needsMvs: true }).mvs !== true) throw new Error('auto should honour needsMvs');
+});
+
 // ── #202 BIOS profile: central directory only, known slots, sfix/lo ─────────
 // The table is injectable so the test can use synthetic bytes: real BIOS CRCs
 // would need the copyrighted ROMs. Production uses GameDb's table.

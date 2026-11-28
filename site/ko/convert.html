@@ -124,6 +124,7 @@
 .result .tiny{margin:10px 0 0}
 .gate-alert{margin:0 0 18px;padding:12px 14px;border:1px solid var(--a);border-left:4px solid var(--a);border-radius:4px;background:rgba(240,64,56,.1);color:var(--paper);font-size:14px;line-height:1.6;max-width:640px;overflow-wrap:anywhere}
 .run-hint{margin:8px 0 0;color:var(--gold)}
+.gate-system-hint{margin:8px 0 0;color:var(--a)}
 #gateReportJump{margin:0 0 18px}
 /* #375: static prerequisites, outputs and preflight blocking reasons */
 #guide h3{margin:34px 0 12px;font-size:19px;font-family:var(--text);font-weight:600}
@@ -206,6 +207,8 @@
           </select>
         </label>
       </div>
+      <!-- #418: choice the dropped neogeo.zip cannot honour. Filled before the run. -->
+      <p class="tiny gate-system-hint hidden" id="gateSystemHint" role="status"></p>
       <span class="tiny mode-label" data-i18n="gate.mLabel">출력 선택</span>
       <span class="tiny mode-group" data-i18n="gate.mGame">게임별로, HOME 메뉴에 바로 뜹니다</span>
       <div class="chips mode-pick one" role="group" aria-label="게임별" data-i18n-attr="aria-label:gate.mGameGroup">
