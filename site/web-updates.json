@@ -113,7 +113,7 @@
           "en": "Failure reasons split into memory, tool and game DB"
         },
         "d": {
-          "ko": "'확실한 원인을 찾지 못했어요'로 묶던 그래픽 단계 실패를 브라우저 메모리 부족·변환 도구 중단·게임 DB 문제로 분리 안내\n로그·제보에도 같은 구분 유지 (#342)",
+          "ko": "'확실한 원인을 찾지 못했습니다'로 묶던 그래픽 단계 실패를 브라우저 메모리 부족·변환 도구 중단·게임 DB 문제로 분리 안내\n로그·제보에도 같은 구분 유지 (#342)",
           "en": "Graphics-stage failures no longer read \"the exact cause could not be found\": they name browser memory exhaustion, a stopped conversion tool or a game DB failure\nLog and report carry the same split (#342)"
         }
       },
