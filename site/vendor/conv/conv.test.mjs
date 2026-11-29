@@ -427,6 +427,33 @@ await t('biosinfo/profile-needs-no-entry-bytes', async () => {
   if (f.bytesRead > 100_000) throw new Error(`read ${f.bytesRead} bytes of a ${f.size} byte zip`);
 });
 
+await t('biosinfo/gaps-split-missing-from-wrong-and-stay-quiet-without-a-profile', async () => {
+  const { biosGaps } = await import('./biosinfo.js');
+  // #418: a corrupt or absent neogeo.zip has no profile to compare; the pre-Convert
+  // hint must stay empty (a stale hint after swapping in a broken zip was a real bug).
+  for (const none of [{ present: false }, { present: true, error: 'zip' }]) {
+    const g = biosGaps(none);
+    for (const sys of ['aes', 'mvs']) {
+      if (g[sys].missing.length || g[sys].wrong.length) throw new Error(sys + ': ' + JSON.stringify(g));
+    }
+  }
+  // A chip present under the right name but failing the CRC is `wrong`, not `missing`:
+  // the fix is a different romset version, and naming the other file would mislead.
+  const table = { chips: [{ name: 'neo-epo.bin' }, { name: 'neo-po.bin' }, { name: 'sp-s2.sp1' }] };
+  const wrongCrc = biosGaps({ present: true, error: null, aes: [], mvs: [{ name: 'sp-s2.sp1' }], mismatch: [{ name: 'neo-epo.bin' }] }, table);
+  if (JSON.stringify(wrongCrc.aes) !== JSON.stringify({ missing: ['neo-po.bin'], wrong: ['neo-epo.bin'] }))
+    throw new Error('wrong crc: ' + JSON.stringify(wrongCrc.aes));
+  if (wrongCrc.mvs.missing.length || wrongCrc.mvs.wrong.length) throw new Error('mvs should be satisfied');
+});
+
+await t('biosinfo/gaps-name-every-chip-when-none-is-present', async () => {
+  const { biosGaps } = await import('./biosinfo.js');
+  const table = { chips: [{ name: 'neo-epo.bin' }, { name: 'neo-po.bin' }, { name: 'sp-s2.sp1' }] };
+  const g = biosGaps({ present: true, error: null, aes: [], mvs: [], mismatch: [] }, table);
+  if (JSON.stringify(g.aes.missing) !== JSON.stringify(['neo-epo.bin', 'neo-po.bin'])) throw new Error('aes: ' + JSON.stringify(g.aes));
+  if (JSON.stringify(g.mvs.missing) !== JSON.stringify(['sp-s2.sp1'])) throw new Error('mvs: ' + JSON.stringify(g.mvs));
+});
+
 // BuildRegions: kof98h sprites 64MB via 16b interleave
 await t('rompack/regions', async () => {
   const { GameDb } = await import('./gamedb.js');

@@ -704,7 +704,7 @@ try {
                 if (WaitUi "^Tap again: " 2) { TouchStep "system" 82 95 "^Restarted with the " ; Start-Sleep -Seconds 15 }
                 # #418: one BIOS in this game file cannot switch; the engine must say why
                 # instead of leaving a button that looks dead (#417).
-                else { TouchStep "system-one-bios" 82 95 "^No (AES|MVS) BIOS: use another neogeo.zip$" }
+                else { TouchStep "system-one-bios" 82 95 "^No (AES|MVS) BIOS: re-convert with neogeo.zip$" }
                 TouchStep "list-ask" 275 129 "^Tap again$"
                 TouchStep "list" 275 129 "^game list$"
                 Start-Sleep -Seconds 3

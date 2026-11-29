@@ -28,19 +28,24 @@ const slotStatus = (entries, f) => {
   return nameMatches(entries, f) ? 'mismatch' : 'missing';
 };
 
-// #418: the catalog chips a dropped neogeo.zip does not have, split by system, so the
-// pre-Convert hint can name what to add instead of only saying a BIOS is missing.
-// Index-only, like the profile: nothing is inflated.
-export function missingBios(profile, table = BIOS_TABLE) {
-  if (!profile?.present) return { aes: [], mvs: [] };
-  const known = new Set([...(profile.aes ?? []), ...(profile.mvs ?? []), ...(profile.mismatch ?? [])]
-    .map((f) => String(f.name).toLowerCase()));
-  const aes = [], mvs = [];
+// #418: what the dropped neogeo.zip lacks, split by system and by why. `missing` means
+// no catalog chip of that class is in the ZIP at all; `wrong` means one is there under
+// the right name but with a different CRC/size, which is a different fix (a different
+// romset version, not a missing file). Index-only: nothing is inflated.
+export function biosGaps(profile, table = BIOS_TABLE) {
+  const empty = () => ({ missing: [], wrong: [] });
+  const out = { aes: empty(), mvs: empty() };
+  // A corrupt or absent ZIP has no profile to compare against; the caller stays quiet.
+  if (!profile?.present || profile.error) return out;
+  const ok = new Set([...(profile.aes ?? []), ...(profile.mvs ?? [])].map((f) => String(f.name).toLowerCase()));
+  const wrongNames = new Set((profile.mismatch ?? []).map((f) => String(f.name).toLowerCase()));
   for (const f of table.chips ?? []) {
-    if (known.has(f.name.toLowerCase())) continue;
-    (GameDb.isAesBios(f) ? aes : mvs).push(f.name);
+    const name = f.name.toLowerCase();
+    if (ok.has(name)) continue;
+    const slot = GameDb.isAesBios(f) ? out.aes : out.mvs;
+    (wrongNames.has(name) ? slot.wrong : slot.missing).push(f.name);
   }
-  return { aes, mvs };
+  return out;
 }
 
 export function biosProfile(zip, table = BIOS_TABLE) {
