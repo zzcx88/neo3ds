@@ -37,33 +37,33 @@ export function catalogName(value) {
 export const MESSAGE_CODES = FAILURE_CODES;
 
 const KO = {
-  nofile: () => '게임 zip을 찾지 못했어요. 게임 zip과 neogeo.zip을 함께 올려 주세요.',
-  bios: () => 'neogeo.zip(바이오스)이 없어요. neogeo.zip을 게임 zip과 함께 올려 주세요.',
-  notromset: () => '이 zip 이름은 MAME 네오지오 롬셋이 아니에요. zip 파일 이름을 원래대로 두고 다시 올려 주세요.',
+  nofile: () => '게임 zip을 찾지 못했습니다. 게임 zip과 neogeo.zip을 함께 올려 주세요.',
+  bios: () => 'neogeo.zip(바이오스)이 없습니다. neogeo.zip을 게임 zip과 함께 올려 주세요.',
+  notromset: () => '이 zip 이름은 MAME 네오지오 롬셋이 아닙니다. zip 파일 이름을 원래대로 두고 다시 올려 주세요.',
   missing: (n, { chips, parent }) => {
     const list = chipText(chips, 'ko');
-    return `${n}에 필요한 롬 파일이 빠져 있어요${list ? `(빠진 칩: ${list})` : ''}. ` +
+    return `${n}에 필요한 롬 파일이 빠져 있습니다${list ? `(빠진 칩: ${list})` : ''}. ` +
       (parent
         ? `같은 버전의 롬셋 zip과 ${parent}.zip(부모 롬셋)을 함께 올려 주세요.`
         : '같은 버전의 롬셋 zip을 모두 올려 주세요.');
   },
-  unsupported: (n) => `${n}은(는) 이 변환기가 지원하지 않는 카트리지예요. 지원 목록에 있는 다른 게임을 골라 주세요.`,
-  zip: (n) => `${n} zip을 읽지 못했어요. zip이 손상되지 않았는지 확인하고 다시 올려 주세요.`,
-  image: () => '아이콘/배너 이미지를 읽지 못했어요. 다른 PNG나 JPG로 다시 지정해 주세요.',
-  oom: () => '브라우저 메모리가 부족해요. 다른 탭을 닫고 다시 시도해 주세요.',
-  wasm: () => '변환 도구가 중간에 멈췄어요. 새로고침한 뒤 다시 시도해 주세요.',
-  crash: () => '변환 작업이 예기치 않게 끝났어요. 다시 시도하고 계속되면 신고해 주세요.',
-  unknown: () => '확실한 원인을 찾지 못했어요. 다시 시도해 보고 계속되면 신고해 주세요.',
-  'zip-corrupt': (n) => `${n} zip 안의 항목이 손상됐어요. 다른 롬셋 zip으로 다시 올려 주세요.`,
+  unsupported: (n) => `${n}은(는) 이 변환기가 지원하지 않는 카트리지입니다. 지원 목록에 있는 다른 게임을 골라 주세요.`,
+  zip: (n) => `${n} zip을 읽지 못했습니다. zip이 손상되지 않았는지 확인하고 다시 올려 주세요.`,
+  image: () => '아이콘/배너 이미지를 읽지 못했습니다. 다른 PNG나 JPG로 다시 지정해 주세요.',
+  oom: () => '브라우저 메모리가 부족합니다. 다른 탭을 닫고 다시 시도해 주세요.',
+  wasm: () => '변환 도구가 중간에 멈췄습니다. 새로고침한 뒤 다시 시도해 주세요.',
+  crash: () => '변환 작업이 예기치 않게 끝났습니다. 다시 시도하고 계속되면 신고해 주세요.',
+  unknown: () => '확실한 원인을 찾지 못했습니다. 다시 시도해 보고 계속되면 신고해 주세요.',
+  'zip-corrupt': (n) => `${n} zip 안의 항목이 손상됐습니다. 다른 롬셋 zip으로 다시 올려 주세요.`,
   'crc-mismatch': (n, { mismatch, parent }) => {
     const list = chipText(mismatch, 'ko');
-    return `${n}이(가) 기대한 버전과 달라요${list ? `(다른 버전 칩: ${list})` : ''}. ` +
+    return `${n}이(가) 기대한 버전과 다릅니다${list ? `(다른 버전 칩: ${list})` : ''}. ` +
       (parent
         ? `MAME 롬셋 zip 원본과 ${parent}.zip(부모 롬셋)을 함께 올려 주세요.`
         : 'MAME 롬셋 zip 원본으로 다시 올려 주세요.');
   },
-  'bios-read': () => 'neogeo.zip에서 필요한 바이오스 칩을 찾지 못했어요. neogeo.zip을 게임 zip과 함께 다시 올려 주세요.',
-  'game-db': (n) => `${n} 그래픽을 처리하는 중 문제가 생겼어요. 다시 시도하고 계속되면 신고해 주세요.`,
+  'bios-read': () => 'neogeo.zip에서 필요한 바이오스 칩을 찾지 못했습니다. neogeo.zip을 게임 zip과 함께 다시 올려 주세요.',
+  'game-db': (n) => `${n} 그래픽을 처리하는 중 문제가 생겼습니다. 다시 시도하고 계속되면 신고해 주세요.`,
 };
 
 const EN = {
