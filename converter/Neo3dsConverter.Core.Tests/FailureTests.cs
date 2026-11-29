@@ -169,7 +169,7 @@ public sealed class FailureTests : IDisposable
                     string text = Plain(kind);
                     Assert.Matches(lang ? "다시|새로|재지정|닫고" : "try again|again|another", text);
                 }
-                Assert.Matches(lang ? "제보" : "send a report", Plain(FailureKind.Unknown));
+                Assert.Matches(lang ? "신고" : "send a report", Plain(FailureKind.Unknown));
             }
         }
         finally { Lang.Set(saved, remember: false); }

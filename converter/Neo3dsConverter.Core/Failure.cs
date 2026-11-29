@@ -159,57 +159,57 @@ public static class FailureText
         return kind switch
         {
             FailureKind.NoFile => L(
-                "게임 zip을 찾지 못했어요. 게임 zip과 neogeo.zip을 같은 폴더에 두고 다시 실행해 주세요.",
+                "게임 zip을 찾지 못했습니다. 게임 zip과 neogeo.zip을 같은 폴더에 두고 다시 실행해 주세요.",
                 "No game zip was found. Keep the game zip and neogeo.zip in the same folder and run the converter again."),
             FailureKind.Bios => L(
-                "neogeo.zip(바이오스)이 없어요. neogeo.zip을 게임 zip과 같은 폴더에 두세요.",
+                "neogeo.zip(바이오스)이 없습니다. neogeo.zip을 게임 zip과 같은 폴더에 두세요.",
                 "neogeo.zip (the BIOS) is missing. Put it in the same folder as the game zip."),
             FailureKind.NotRomset => L(
-                "이 zip 이름은 MAME 네오지오 롬셋이 아니에요. zip 파일 이름을 원래대로 두고 다시 골라 주세요.",
+                "이 zip 이름은 MAME 네오지오 롬셋이 아닙니다. zip 파일 이름을 원래대로 두고 다시 골라 주세요.",
                 "This zip name is not a MAME Neo Geo romset. Keep the zip file name as it was and pick it again."),
             FailureKind.Missing => L(
-                $"{n}에 필요한 롬 파일이 빠져 있어요{(missingList.Length > 0 ? $"(빠진 칩: {missingList})" : "")}. " +
+                $"{n}에 필요한 롬 파일이 빠져 있습니다{(missingList.Length > 0 ? $"(빠진 칩: {missingList})" : "")}. " +
                 (p != null ? $"같은 버전의 롬셋 zip과 {p}.zip(부모 롬셋)을 같은 폴더에 두세요." : "같은 버전의 롬셋 zip을 모두 같은 폴더에 두세요."),
                 $"{n} is missing required ROM files{(missingList.Length > 0 ? $" (chips: {missingList})" : "")}. " +
                 (p != null ? $"Put every zip of the same romset version in the same folder, plus {p}.zip (the parent romset)." : "Put every zip of the same romset version in the same folder.")),
             FailureKind.Unsupported => L(
-                $"{n}은(는) 이 변환기가 지원하지 않는 카트리지예요. 지원 목록에 있는 다른 게임을 골라 주세요.",
+                $"{n}은(는) 이 변환기가 지원하지 않는 카트리지입니다. 지원 목록에 있는 다른 게임을 골라 주세요.",
                 $"{n} uses a cartridge this converter does not support. Pick another game from the supported list."),
             FailureKind.Zip => L(
-                $"{n} zip을 읽지 못했어요. zip이 손상되지 않았는지 확인하고 다시 골라 주세요.",
+                $"{n} zip을 읽지 못했습니다. zip이 손상되지 않았는지 확인하고 다시 골라 주세요.",
                 $"The {n} zip could not be read. Check that the zip is not damaged and pick it again."),
             FailureKind.Image => L(
-                "아이콘·배너 이미지를 읽지 못했어요. 다른 PNG나 JPG로 다시 지정해 주세요.",
+                "아이콘·배너 이미지를 읽지 못했습니다. 다른 PNG나 JPG로 다시 지정해 주세요.",
                 "The icon or banner image could not be read. Pick another PNG or JPG."),
             FailureKind.Oom => L(
-                "메모리가 부족해요. 다른 프로그램을 닫고 다시 시도해 주세요.",
+                "메모리가 부족합니다. 다른 프로그램을 닫고 다시 시도해 주세요.",
                 "The computer ran out of memory. Close other programs and try again."),
             FailureKind.Wasm => L(
-                "변환 도구가 중간에 멈췄어요. 변환기 폴더를 통째로 둔 채 다시 실행해 주세요.",
+                "변환 도구가 중간에 멈췄습니다. 변환기 폴더를 통째로 둔 채 다시 실행해 주세요.",
                 "A conversion tool stopped in the middle. Keep the converter folder together and run it again."),
             FailureKind.Crash => L(
-                "변환 작업이 예기치 않게 끝났어요. 다시 시도하고, 계속되면 제보해 주세요.",
+                "변환 작업이 예기치 않게 끝났습니다. 다시 시도하고, 계속되면 신고해 주세요.",
                 "The conversion stopped unexpectedly. Try again; if it keeps happening, send a report."),
             FailureKind.ZipCorrupt => L(
-                $"{n} zip 안의 항목이 손상됐어요. 다른 롬셋 zip으로 다시 골라 주세요.",
+                $"{n} zip 안의 항목이 손상됐습니다. 다른 롬셋 zip으로 다시 골라 주세요.",
                 $"An entry inside the {n} zip is damaged. Pick a different romset zip."),
             FailureKind.CrcMismatch => L(
-                $"{n}이(가) 기대한 버전과 달라요{(wrongList.Length > 0 ? $"(다른 버전 칩: {wrongList})" : "")}. " +
+                $"{n}이(가) 기대한 버전과 다릅니다{(wrongList.Length > 0 ? $"(다른 버전 칩: {wrongList})" : "")}. " +
                 (p != null ? $"MAME 롬셋 zip 원본과 {p}.zip(부모 롬셋)을 같은 폴더에 두세요." : "MAME 롬셋 zip 원본을 같은 폴더에 두세요."),
                 $"{n} is a different version than expected{(wrongList.Length > 0 ? $" (chips: {wrongList})" : "")}. " +
                 (p != null ? $"Put the original MAME romset zip in the same folder, plus {p}.zip (the parent romset)." : "Put the original MAME romset zip in the same folder.")),
             FailureKind.BiosRead => L(
-                "neogeo.zip에서 필요한 바이오스 칩을 찾지 못했어요. neogeo.zip을 게임 zip과 같은 폴더에 다시 두세요.",
+                "neogeo.zip에서 필요한 바이오스 칩을 찾지 못했습니다. neogeo.zip을 게임 zip과 같은 폴더에 다시 두세요.",
                 "neogeo.zip is missing a required BIOS chip. Put neogeo.zip back in the same folder as the game zip."),
             FailureKind.GameDb => L(
-                $"{n} 그래픽을 처리하는 중 문제가 생겼어요. 다시 시도하고, 계속되면 제보해 주세요.",
+                $"{n} 그래픽을 처리하는 중 문제가 생겼습니다. 다시 시도하고, 계속되면 신고해 주세요.",
                 $"Something went wrong while processing {n} graphics. Try again; if it keeps happening, send a report."),
             // The command-line message is already an instruction; Plain() is not used for it.
             FailureKind.Usage => L(
-                "명령줄 사용법이 맞지 않아요. --help로 사용법을 확인해 주세요.",
+                "명령줄 사용법이 맞지 않습니다. --help로 사용법을 확인해 주세요.",
                 "The command line is not right. Run --help to see the usage."),
             _ => L(
-                "확실한 원인을 찾지 못했어요. 다시 시도해 보고, 계속되면 제보해 주세요.",
+                "확실한 원인을 찾지 못했습니다. 다시 시도해 보고, 계속되면 신고해 주세요.",
                 "The exact cause could not be found. Try again; if it keeps happening, send a report."),
         };
     }

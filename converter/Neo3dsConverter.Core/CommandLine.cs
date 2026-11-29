@@ -82,10 +82,10 @@ public static class CommandLine
             var zips = OutputFolder.Distinct(zipArgs).ToList(); // #404: the same zip twice converts once
             if (zips.Count == 0)
                 throw new ConverterException(FailureKind.Usage,
-                    Lang.L("게임 zip이 없어요. 게임 zip 경로를 넣어 주세요.", "No game zip was given. Pass the path of a game zip."));
+                    Lang.L("게임 zip이 없습니다. 게임 zip 경로를 넣어 주세요.", "No game zip was given. Pass the path of a game zip."));
             if (zips.Count > 1 && (title ?? icon ?? banner ?? set) != null)
                 throw new ConverterException(FailureKind.Usage,
-                    Lang.L("--title, --icon, --banner, --set은 zip 하나일 때만 쓸 수 있어요. 이번 실행은 zip을 여러 개 받았어요.",
+                    Lang.L("--title, --icon, --banner, --set은 zip 하나일 때만 쓸 수 있습니다. 이번 실행은 zip을 여러 개 받았습니다.",
                            "--title, --icon, --banner and --set need a single zip, but several were given."));
             int failed = 0;
             var failures = new List<FailureText.BatchFailure>();
