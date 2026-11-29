@@ -702,7 +702,9 @@ try {
                 Remove-Item $uiLog -ErrorAction SilentlyContinue
                 Tap 82 95 # System: taps twice with both BIOSes in the file
                 if (WaitUi "^Tap again: " 2) { TouchStep "system" 82 95 "^Restarted with the " ; Start-Sleep -Seconds 15 }
-                else { Report "touch-system" $true "one BIOS in this game file: nothing to switch" }
+                # #418: one BIOS in this game file cannot switch; the engine must say why
+                # instead of leaving a button that looks dead (#417).
+                else { TouchStep "system-one-bios" 82 95 "^No (AES|MVS) BIOS: re-convert with neogeo.zip$" }
                 TouchStep "list-ask" 275 129 "^Tap again$"
                 TouchStep "list" 275 129 "^game list$"
                 Start-Sleep -Seconds 3

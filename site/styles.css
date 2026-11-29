@@ -292,6 +292,7 @@ section[id]{scroll-margin-top:64px}
 .log i{color:var(--dim);font-style:normal}
 .log-line.done{color:var(--gold)}
 .log-line.fail{color:var(--a)}
+.log-line.warn{color:var(--b)}
 .log-line.meta{color:var(--gold)}
 .log-line.info{color:var(--dim)}
 

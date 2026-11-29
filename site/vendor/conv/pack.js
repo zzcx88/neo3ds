@@ -5,6 +5,7 @@ import { buildRegions, writeSprites } from './rompack.js';
 import { apply, fixBankType, isPvc } from './protection.js';
 import { patchFor } from './patches.js';
 import { coded, allocBytes, allocCopy } from './errors.js';
+import { resolveBios } from './bioschoice.js';
 
 export async function writeGameFiles(game, rom, biosZip, zstd, opts = {}) {
   const { region = Region.Europe, startMvs = null, log = () => {}, onProgress = null } = opts;
@@ -67,9 +68,24 @@ export async function writeGameFiles(game, rom, biosZip, zstd, opts = {}) {
     log(`  ${GameDb.isAesBios(b) ? 'AES' : 'MVS'} BIOS: ${b.name} (${regionName(GameDb.regionOf(b), false)})` +
       (GameDb.regionOf(b) !== region ? ` - no ${regionName(region, false)} BIOS, used instead` : ''));
   }
-  const mvsFirst = mvs != null && (aes == null || (startMvs ?? GameDb.needsMvsBios(game)));
+  // #418: falling back to the only BIOS present is intended, but a build that quietly
+  // ignores an explicit System pick is how #417 happened. The warning rides back in
+  // `stats.system`: the page's log only keeps progress *detail* lines, and a detail
+  // line carrying user-facing advice would be overwritten by the next progress message.
+  const choice = resolveBios({ hasAes: aes != null, hasMvs: mvs != null, startMvs, preferMvs: GameDb.needsMvsBios(game) });
+  const mvsFirst = choice.mvs;
   out.set('biosmode.bin', new Uint8Array([mvsFirst ? 1 : 0]));
   log(mvsFirst ? '  System: MVS (arcade)' : '  System: AES (home)');
+  let system = null;
+  if (choice.overridden) {
+    const want = choice.overridden === 'aes' ? 'AES' : 'MVS';
+    const expected = choice.overridden === 'aes' ? GameDb.aesBios(region) : GameDb.mvsBios(region);
+    const missing = expected.map((b) => b.name);
+    // The ⚠ keeps this line out of the page's BIOS_LOG filter (convert.js), which would
+    // otherwise print the same fact twice: once here in English, once localised below.
+    log(`  ⚠ System: ${want} picked, but neogeo.zip has no ${want} BIOS (${missing.join(' / ')}): built for ${mvsFirst ? 'MVS' : 'AES'} instead.`);
+    system = { requested: want, built: mvsFirst ? 'MVS' : 'AES', missing };
+  }
   if (aes) out.set('bios_aes.bin', bios.read(aes));
   if (mvs) {
     out.set('bios_mvs.bin', bios.read(mvs));
@@ -85,7 +101,7 @@ export async function writeGameFiles(game, rom, biosZip, zstd, opts = {}) {
 
   let total = 0;
   for (const v of out.values()) total += v.length;
-  return { files: out, stats: { tiles: spr.tiles, raw: spr.raw, packed: spr.packed, total } };
+  return { files: out, stats: { tiles: spr.tiles, raw: spr.raw, packed: spr.packed, total, system } };
 }
 
 function encodeSma(sma) {

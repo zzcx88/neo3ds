@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-11-28",
+    "items": [
+      {
+        "t": {
+          "ko": "시스템 선택이 무시될 때 안내",
+          "en": "System pick could not be honoured"
+        },
+        "d": {
+          "ko": "neogeo.zip에 고른 바이오스가 없으면 변환 전에 선택 영역에서 안내\n변환 로그에도 빠진 칩 이름과 함께 경고 표시 (#417 #418)",
+          "en": "The converter says so before converting when the dropped neogeo.zip lacks the picked BIOS\nSame warning in the log, with the chips that are missing (#417 #418)"
+        }
+      }
+    ],
+    "summary": {
+      "ko": "시스템 선택 안내",
+      "en": "A clearer System pick"
+    }
+  },
+  {
     "date": "2026-11-18",
     "items": [
       {

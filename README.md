@@ -38,7 +38,7 @@ Works in Chrome, Edge, Firefox and Safari. Converting KOF '98 took about 7 secon
 2. With several zips, a list shows what was recognized and why anything can't be converted (unknown romset, missing chips, missing `neogeo.zip`, unsupported cart). Only convertible games are converted; one failure does not stop the rest.
 3. Pick the output: **Launcher file** (`.neo3ds`) or **CIA** (one HOME menu app per game). The launcher app itself is on the [download page](https://zzcx88.github.io/neo3ds/download.html).
 4. Change **System** or **Region** if you like:
-   - **System** is the BIOS the game starts on. Automatic picks the home (AES) BIOS; arcade (MVS) is only for games changed for arcade boards. It can be switched on the 3DS too.
+   - **System** is the BIOS the game starts on. Automatic picks the home (AES) BIOS; arcade (MVS) is only for games changed for arcade boards. If the neogeo.zip you drop has only one of them, the build follows that one and the converter says so. It can be switched on the 3DS too when both are packed.
    - **Region** is the console region the game sees (Europe/Asia by default). **Japan** gives content only the Japanese versions have, such as the blood in Metal Slug.
 5. For CIAs you can replace the generated **icon and banner** before converting (select a game row to edit that game). Pictures are centre-cropped to 48×48 / 256×128.
 6. Press the build button and save the results, one by one or with **[Download all (N)]** as one ZIP. The dialog asks where to save, because a whole-romset bundle runs to several GB; browsers without a save dialog (Firefox, Safari) get the ZIP in 1 GB parts that each open on their own.
@@ -140,7 +140,7 @@ These are the defaults; [Key config](#key-config) changes them per game. The bot
 |---|---|
 | **Key config** | Opens the key config screen (the game pauses) |
 | **Turbo** | Each tap moves turbo off → A → B → X → Y |
-| **System** | Switches between the home (AES) and arcade (MVS) BIOS. Tap twice; the game restarts on it |
+| **System** | Switches between the home (AES) and arcade (MVS) BIOS. Tap twice; the game restarts on it. Switching needs both BIOSes, so a neogeo.zip with only one builds a game that stays on it |
 | **Diagnostics** | fps, per-core time and memory use, once a second. Touch to go back |
 | **Restart** | Hold until the yellow bar fills. Like switching the console off and on (cartridge saves are kept) |
 | **Service** | Opens the MVS BIOS service menu (difficulty, credits, hardware tests). MVS only |

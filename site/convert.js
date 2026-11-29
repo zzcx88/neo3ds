@@ -18,6 +18,8 @@ import { startEvent, doneEvent, failEvent, saveEvent, send as sendEvent } from '
 import { buildReport, failuresFrom, PENDING_KEY } from './vendor/conv/report.js';
 import { batchFailureText, failureMessage } from './vendor/conv/messages.js';
 import { results as resultStore } from './vendor/conv/resultstore.js';
+import { resolveBios } from './vendor/conv/bioschoice.js';
+import { biosGaps } from './vendor/conv/biosinfo.js';
 
 const $ = (id) => document.getElementById(id);
 // #242: the launcher CIA is downloaded from download.html; old ?mode=launcher links land there.
@@ -176,6 +178,15 @@ function logStage(row, step) {
 
 function logGameDone(row, name, mb, secs) {
   logEvent(gameTag(row), `✓ ${name} ${mb} MB, ${secs}s`, 'done');
+}
+
+// #418: an explicit System pick that neogeo.zip could not honour. The worker sends
+// the fact (requested / built / missing chips), the page decides the words.
+function logSystemOverride(row, system) {
+  if (!system?.requested) return;
+  logEvent(gameTag(row), t(
+    `⚠ 시스템 ${system.requested}을 골랐지만 neogeo.zip에 ${system.requested} 바이오스가 없습니다 (${system.missing.join(' / ')}). ${system.built}로 변환했습니다.`,
+    `⚠ System ${system.requested} was picked, but neogeo.zip has no ${system.requested} BIOS (${system.missing.join(' / ')}). Built for ${system.built}.`), 'warn');
 }
 
 function logGameFail(row, message, secs) {
@@ -1253,6 +1264,45 @@ function refreshRun() {
   hintEl.textContent = hint;
   hintEl.classList.toggle('hidden', !hint);
   runBtn.disabled = disabled;
+  paintSystemHint();
+}
+
+// #418: the System pick and the dropped neogeo.zip can disagree, and the build
+// silently follows the ZIP. Say so before Convert instead of after, where the only
+// trace used to be one neutral log line. Uses the same rule the worker runs
+// (bioschoice.js), so the hint cannot promise something the build won't do.
+function paintSystemHint() {
+  const el = $('gateSystemHint');
+  if (!el) return;
+  const picked = $('gateSystem').value;
+  const profile = checkFiles === files ? checkBios : null;
+  let text = '';
+  // Only a readable profile can be compared: no ZIP, a corrupt ZIP, or a preflight
+  // still running all mean "no opinion yet". The list above explains a missing BIOS,
+  // so this stays quiet rather than guess (an unreadable ZIP must show nothing).
+  if (profile?.present && !profile.error && picked !== 'auto') {
+    const startMvs = picked !== 'aes'; // only 'auto' stays out of this branch
+    const { overridden } = resolveBios({
+      hasAes: profile.aes.length > 0,
+      hasMvs: profile.mvs.length > 0,
+      startMvs,
+    });
+    if (overridden) {
+      // Name the chips involved, so the reader can act. A chip present under the right
+      // name but failing the CRC is named too: the log and this hint must agree, and
+      // the fix there is a different romset version, not a missing file.
+      const gaps = biosGaps(profile);
+      const names = overridden === 'aes' ? gaps.aes : gaps.mvs;
+      const chips = [...names.wrong, ...names.missing].join(' / ') || '?';
+      text = startMvs
+        ? t(`neogeo.zip에 MVS 바이오스가 없습니다 (${chips}). 이번 변환은 AES로 만듭니다.`,
+            `neogeo.zip has no MVS BIOS (${chips}). These files will be built for AES.`)
+        : t(`neogeo.zip에 AES 바이오스가 없습니다 (${chips}). 이번 변환은 MVS로 만듭니다.`,
+            `neogeo.zip has no AES BIOS (${chips}). These files will be built for MVS.`);
+    }
+  }
+  el.textContent = text;
+  el.classList.toggle('hidden', !text);
 }
 
 document.querySelectorAll('input[name="gateMode"]').forEach((r) => r.addEventListener('change', () => {
@@ -1266,6 +1316,9 @@ document.querySelectorAll('input[name="gateMode"]').forEach((r) => r.addEventLis
 }
 syncOutput(); // initial state: no files -> everything hidden
 input.addEventListener('change', () => ingest(input.files));
+// #418: a System pick already made stays put while the ZIP changes, so the hint
+// must follow the pick as well as the newly read BIOS profile.
+$('gateSystem').addEventListener('change', paintSystemHint);
 for (const ev of ['dragover', 'dragenter']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
 for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); });
 drop.addEventListener('drop', (e) => {
@@ -1682,6 +1735,7 @@ function onWorkerMessage(w, m) {
     publishResult(row, m.bin, name, m.stats, runSeq);
     trackDone(m.stats.set);
     paintBatchHeader();
+    logSystemOverride(row, m.stats.system);
     logGameDone(row, name, m.stats.ciaMB, rowSecs(row));
     jobFinished(w, job);
   } else if (m.type === 'batch-error' || m.type === 'error') {
@@ -1717,6 +1771,7 @@ function onSingleMessage(m) {
     for (const s of PIPE_STEPS) setStep(s, 'done');
     showDownload(m.cia, downloadName(m.stats), m.stats.mode ?? currentMode());
     showStats(m.stats);
+    logSystemOverride(-1, m.stats.system);
     logGameDone(-1, downloadName(m.stats), m.stats.ciaMB, m.stats.secs);
     if (m.stats.tiles) logEvent('   ', t(
       `타일 ${m.stats.tiles.toLocaleString()}개, 그래픽 ${m.stats.spriteRawMB}MB → ${m.stats.spritePackedMB}MB`,

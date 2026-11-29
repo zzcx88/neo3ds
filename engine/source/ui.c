@@ -338,7 +338,15 @@ static UiAction button_released(int b) {
 		draw_keys();
 		break;
 	case B_SYSTEM:
-		if (!loader_has_bios(!memory.mvs)) break;
+		// #418: a build can hold only one BIOS, and then switching is impossible. Saying so
+		// beats a button that looks dead (#417: "tapping it doesnt change it"). The 3DS font is
+		// 8px wide from x 8, so 39 characters fit: the missing chip's name is too long for
+		// this line and the converter log carries it instead.
+		if (!loader_has_bios(!memory.mvs)) {
+			ui_status(memory.mvs ? "No AES BIOS: re-convert with neogeo.zip"
+			                      : "No MVS BIOS: re-convert with neogeo.zip");
+			break;
+		}
 		if (tap_again(&confirm)) return UI_SYSTEM;
 		break;
 	case B_SLOT: {

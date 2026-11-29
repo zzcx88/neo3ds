@@ -262,6 +262,51 @@ await t('zipset/truncated-zip-throws', async () => {
   if (code !== 'zip-corrupt') throw new Error('code: ' + code);
 });
 
+// ── #418 which BIOS a build starts on, and whether the choice was overridden ──
+// The rule itself (fall back to the only BIOS present) is intended; the bug was
+// silence. These cases pin both halves: what boots, and when to warn.
+await t('bioschoice/resolve-follows-the-choice-when-both-chips-are-there', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  const aes = resolveBios({ hasAes: true, hasMvs: true, startMvs: false });
+  if (aes.mvs !== false || aes.overridden !== null) throw new Error('AES: ' + JSON.stringify(aes));
+  const mvs = resolveBios({ hasAes: true, hasMvs: true, startMvs: true });
+  if (mvs.mvs !== true || mvs.overridden !== null) throw new Error('MVS: ' + JSON.stringify(mvs));
+});
+
+await t('bioschoice/resolve-reports-an-overridden-aes-choice', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  // #417: the reported case. AES chip absent, MVS chip present, user picked AES.
+  const r = resolveBios({ hasAes: false, hasMvs: true, startMvs: false });
+  if (r.mvs !== true) throw new Error('should fall back to MVS: ' + JSON.stringify(r));
+  if (r.overridden !== 'aes') throw new Error('should report aes: ' + JSON.stringify(r));
+});
+
+await t('bioschoice/resolve-reports-an-overridden-mvs-choice', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  const r = resolveBios({ hasAes: true, hasMvs: false, startMvs: true });
+  if (r.mvs !== false) throw new Error('should fall back to AES: ' + JSON.stringify(r));
+  if (r.overridden !== 'mvs') throw new Error('should report mvs: ' + JSON.stringify(r));
+});
+
+await t('bioschoice/automatic-choice-never-reports-an-override', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  // AUTO is not a promise the converter can break, so a lone chip is not news.
+  for (const picked of [
+    resolveBios({ hasAes: false, hasMvs: true, startMvs: null }),
+    resolveBios({ hasAes: true, hasMvs: false, startMvs: null }),
+    resolveBios({ hasAes: false, hasMvs: true, startMvs: null, preferMvs: true }),
+    resolveBios({ hasAes: true, hasMvs: false, startMvs: null, preferMvs: true }),
+  ]) {
+    if (picked.overridden !== null) throw new Error('AUTO reported an override: ' + JSON.stringify(picked));
+  }
+});
+
+await t('bioschoice/automatic-choice-prefers-aes-then-the-cart-rule', async () => {
+  const { resolveBios } = await import('./bioschoice.js');
+  if (resolveBios({ hasAes: true, hasMvs: true, startMvs: null }).mvs !== false) throw new Error('auto should pick AES');
+  if (resolveBios({ hasAes: true, hasMvs: true, startMvs: null, preferMvs: true }).mvs !== true) throw new Error('auto should honour preferMvs');
+});
+
 // ── #202 BIOS profile: central directory only, known slots, sfix/lo ─────────
 // The table is injectable so the test can use synthetic bytes: real BIOS CRCs
 // would need the copyrighted ROMs. Production uses GameDb's table.
@@ -380,6 +425,33 @@ await t('biosinfo/profile-needs-no-entry-bytes', async () => {
   const { readBiosProfile } = await import('./biosinfo.js');
   await readBiosProfile([f]);
   if (f.bytesRead > 100_000) throw new Error(`read ${f.bytesRead} bytes of a ${f.size} byte zip`);
+});
+
+await t('biosinfo/gaps-split-missing-from-wrong-and-stay-quiet-without-a-profile', async () => {
+  const { biosGaps } = await import('./biosinfo.js');
+  // #418: a corrupt or absent neogeo.zip has no profile to compare; the pre-Convert
+  // hint must stay empty (a stale hint after swapping in a broken zip was a real bug).
+  for (const none of [{ present: false }, { present: true, error: 'zip' }]) {
+    const g = biosGaps(none);
+    for (const sys of ['aes', 'mvs']) {
+      if (g[sys].missing.length || g[sys].wrong.length) throw new Error(sys + ': ' + JSON.stringify(g));
+    }
+  }
+  // A chip present under the right name but failing the CRC is `wrong`, not `missing`:
+  // the fix is a different romset version, and naming the other file would mislead.
+  const table = { chips: [{ name: 'neo-epo.bin' }, { name: 'neo-po.bin' }, { name: 'sp-s2.sp1' }] };
+  const wrongCrc = biosGaps({ present: true, error: null, aes: [], mvs: [{ name: 'sp-s2.sp1' }], mismatch: [{ name: 'neo-epo.bin' }] }, table);
+  if (JSON.stringify(wrongCrc.aes) !== JSON.stringify({ missing: ['neo-po.bin'], wrong: ['neo-epo.bin'] }))
+    throw new Error('wrong crc: ' + JSON.stringify(wrongCrc.aes));
+  if (wrongCrc.mvs.missing.length || wrongCrc.mvs.wrong.length) throw new Error('mvs should be satisfied');
+});
+
+await t('biosinfo/gaps-name-every-chip-when-none-is-present', async () => {
+  const { biosGaps } = await import('./biosinfo.js');
+  const table = { chips: [{ name: 'neo-epo.bin' }, { name: 'neo-po.bin' }, { name: 'sp-s2.sp1' }] };
+  const g = biosGaps({ present: true, error: null, aes: [], mvs: [], mismatch: [] }, table);
+  if (JSON.stringify(g.aes.missing) !== JSON.stringify(['neo-epo.bin', 'neo-po.bin'])) throw new Error('aes: ' + JSON.stringify(g.aes));
+  if (JSON.stringify(g.mvs.missing) !== JSON.stringify(['sp-s2.sp1'])) throw new Error('mvs: ' + JSON.stringify(g.mvs));
 });
 
 // BuildRegions: kof98h sprites 64MB via 16b interleave
