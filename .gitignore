@@ -32,3 +32,5 @@ Thumbs.db
 # Report worker local state (#188): dev secrets and wrangler cache.
 worker/.dev.vars
 worker/.wrangler/
+# A wrangler command run from the repository root leaves its cache here too.
+.wrangler/
