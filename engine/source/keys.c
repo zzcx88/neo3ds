@@ -184,14 +184,18 @@ static void draw_menu(int cursor, const char *status) {
 	ui_flush();
 }
 
-// #418: the System row does nothing when this build has only one BIOS. Returning the
-// note lets the caller show it in the status area instead of a row that looks stuck.
+// #418: the System row does nothing when this build has only one BIOS. `refused` tells
+// the caller to say why instead of leaving a row that looks stuck.
 // The status area is 144 px (18 characters), so this stays shorter than the main
 // screen's line; the row's "only" suffix already says what to do about it.
-static const char *change(int item, int step) {
+static const char *change(int item, int step, bool *refused) {
+	if (refused) *refused = false;
 	if (item < NBUTTONS) map[item] = (map[item] + step + NACTIONS) % NACTIONS;
 	else if (item == ITEM_BIOS) {
-		if (!loader_has_bios(!keys_bios_mvs())) return keys_bios_mvs() ? "No AES BIOS" : "No MVS BIOS";
+		if (!loader_has_bios(!keys_bios_mvs())) {
+			if (refused) *refused = true;
+			return keys_bios_mvs() ? "No AES BIOS" : "No MVS BIOS";
+		}
 		bios = keys_bios_mvs() ? 1 : 2;
 	} else if (item == ITEM_TURBO) {
 		int t = (turbo_index() + step + TURBO_BUTTONS + 1) % (TURBO_BUTTONS + 1);
@@ -218,8 +222,12 @@ void keys_menu(void) {
 		if (rep & (KEY_UP | KEY_DOWN)) {
 			moved = cursor;
 			cursor = (cursor + ((rep & KEY_UP) ? NITEMS - 1 : 1)) % NITEMS;
+			status = NULL; /* #418: the refusal note belongs to the row it was about */
 		} else if ((rep & (KEY_LEFT | KEY_RIGHT)) && cursor < NROWS) {
-			status = change(cursor, (rep & KEY_LEFT) ? -1 : 1); /* #418: NULL unless the row refused */
+			/* #418: a refused row replaces the status line; any other change clears it */
+			bool refused;
+			const char *note = change(cursor, (rep & KEY_LEFT) ? -1 : 1, &refused);
+			status = refused ? note : NULL;
 			changed = cursor;
 		} else if (down & KEY_A) activate = true;
 		else if (down & KEY_B) {
@@ -229,12 +237,14 @@ void keys_menu(void) {
 			touchPosition t;
 			ui_touch_read(&t);
 			for (int i = 0; i < NROWS; i++) {
+				bool refused = false;
 				const char *note = NULL;
-				if (ui_hit(row_rect(i, left_arrow), t.px, t.py)) note = change(i, -1), changed = i;
-				else if (ui_hit(row_rect(i, right_arrow), t.px, t.py)) note = change(i, 1), changed = i;
+				if (ui_hit(row_rect(i, left_arrow), t.px, t.py)) note = change(i, -1, &refused), changed = i;
+				else if (ui_hit(row_rect(i, right_arrow), t.px, t.py)) note = change(i, 1, &refused), changed = i;
 				else if (t.py >= ROW_Y + i * ROW_H && t.py < ROW_Y + (i + 1) * ROW_H) changed = i;
-				if (note) status = note;
-				if (changed == i && cursor != i) moved = cursor, cursor = i;
+				else continue;
+				if (changed == i) status = refused ? note : NULL;
+				if (cursor != i) moved = cursor, cursor = i;
 			}
 			for (int b = 0; b < 2; b++)
 				if (ui_hit(bottom_buttons[b], t.px, t.py)) {
@@ -245,7 +255,9 @@ void keys_menu(void) {
 		}
 		if (activate) {
 			if (cursor < NROWS) {
-				if (const char *note = change(cursor, 1)) status = note;
+				bool refused;
+				const char *note = change(cursor, 1, &refused);
+				if (refused) status = note;
 				changed = cursor;
 			} else if (cursor == ITEM_DEFAULT) {
 				memcpy(map, default_map, sizeof map);
