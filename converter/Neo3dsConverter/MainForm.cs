@@ -292,7 +292,7 @@ public sealed class MainForm : Form
         romBox.Text = job.RomZip;
         titleBox.Text = job.Title;
         outBox.Text = job.OutputDir;
-        biosLabel.Text = job.BiosZip != null ? L("✔ neogeo.zip 발견", "✔ neogeo.zip found") : L("✘ neogeo.zip 없음 (롬과 같은 폴더에 넣어주세요)", "✘ no neogeo.zip (put it next to the game zip)");
+        biosLabel.Text = job.BiosZip != null ? L("✔ neogeo.zip 발견", "✔ neogeo.zip found") : L("✘ neogeo.zip 없음 (롬과 같은 폴더에 넣어 주세요)", "✘ no neogeo.zip (put it next to the game zip)");
         biosLabel.ForeColor = job.BiosZip != null ? Color.ForestGreen : Color.Firebrick;
         setLabel.Text = job.Game != null ? $"✔ {job.Game.Name} - {job.Game.Desc}" : "✘ " + job.ProblemText;
         setLabel.ForeColor = job.Game != null ? Color.ForestGreen : Color.Firebrick;
@@ -326,9 +326,9 @@ public sealed class MainForm : Form
     void RefreshSend() => sendButton.Enabled = !UseWaitCursor;
 
     static string Built(bool pack, string file) => pack
-        ? L($"런처용 파일을 만들었습니다. SD카드의 /neo3ds/games/ 폴더에 복사하세요 (런처 CIA가 설치돼 있어야 합니다).\n\n{file}",
+        ? L($"런처용 파일을 만들었습니다. SD 카드의 /neo3ds/games/ 폴더에 복사하세요 (런처 CIA가 설치돼 있어야 합니다).\n\n{file}",
             $"The launcher file is ready. Copy it to /neo3ds/games/ on the SD card (the launcher CIA must be installed).\n\n{file}")
-        : L("CIA를 만들었습니다. [3DS로 보내기]로 바로 설치하거나, SD카드에 복사해 FBI로 설치하세요.",
+        : L("CIA를 만들었습니다. [3DS로 보내기]로 바로 설치하거나, SD 카드에 복사해 FBI로 설치하세요.",
             "The CIA is ready. Use [Send to 3DS], or copy it to the SD card and install it with FBI.") + $"\n\n{file}";
 
     async Task BuildLauncherAsync()
@@ -341,7 +341,7 @@ public sealed class MainForm : Form
             var builder = new CiaBuilder(msg => BeginInvoke(() => Log(msg)));
             string cia = await Task.Run(() => builder.BuildLauncher(dir));
             AddBuilt(cia, launcher: true);
-            Log(L("FBI로 한 번만 설치하세요. 게임은 [런처용 파일 만들기]로 만든 .neo3ds 파일을 SD카드의 /neo3ds/games/에 넣으면 목록에 나옵니다.",
+            Log(L("FBI로 한 번만 설치하세요. 게임은 [런처용 파일 만들기]로 만든 .neo3ds 파일을 SD 카드의 /neo3ds/games/에 넣으면 목록에 나옵니다.",
                   "Install it once with FBI. Games appear in its list when their .neo3ds files (from [Launcher file]) are in /neo3ds/games/ on the SD card."));
             MessageBox.Show(this, L("런처 CIA를 만들었습니다.", "The launcher CIA is ready.") + $"\n\n{cia}", L("완료", "Done"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -376,7 +376,7 @@ public sealed class MainForm : Form
             if (!pack)
             {
                 AddBuilt(file, launcher: false);
-                Log(L("[3DS로 보내기]로 바로 설치하거나, SD카드에 복사해 FBI로 설치하세요.", "Use [Send to 3DS], or copy it to the SD card and install it with FBI."));
+                Log(L("[3DS로 보내기]로 바로 설치하거나, SD 카드에 복사해 FBI로 설치하세요.", "Use [Send to 3DS], or copy it to the SD card and install it with FBI."));
             }
             MessageBox.Show(this, Built(pack, file), L("완료", "Done"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -443,8 +443,8 @@ public sealed class MainForm : Form
             Log(L($"끝: 성공 {done.Count}개, 실패 {failed.Count}개", $"Finished: {done.Count} built, {failed.Count} failed"));
             if (gathered.Folder != null) Log(L("묶음 폴더: ", "Batch folder: ") + gathered.Folder);
             if (gathered.Warning != null) Log(gathered.Warning);
-            if (!pack) Log(L("[3DS로 보내기]로 바로 설치하거나, SD카드에 복사해 FBI로 설치하세요.", "Use [Send to 3DS], or copy them to the SD card and install them with FBI."));
-            string msg = (pack ? L($"런처용 파일 {done.Count}개를 만들었습니다. SD카드의 /neo3ds/games/에 복사하세요.", $"{done.Count} launcher files are ready. Copy them to /neo3ds/games/ on the SD card.")
+            if (!pack) Log(L("[3DS로 보내기]로 바로 설치하거나, SD 카드에 복사해 FBI로 설치하세요.", "Use [Send to 3DS], or copy them to the SD card and install them with FBI."));
+            string msg = (pack ? L($"런처용 파일 {done.Count}개를 만들었습니다. SD 카드의 /neo3ds/games/에 복사하세요.", $"{done.Count} launcher files are ready. Copy them to /neo3ds/games/ on the SD card.")
                 : L($"CIA {done.Count}개를 만들었습니다. [3DS로 보내기]에서 보낼 CIA를 고르세요.", $"{done.Count} CIAs are ready. Pick the CIAs to send in [Send to 3DS].")) + $"\n\n{gathered.Folder ?? outDir}";
             if (gathered.Warning != null) msg += "\n\n" + gathered.Warning;
             if (failed.Count > 0) msg += "\n\n" + FailureText.Batch(failed);
