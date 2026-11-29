@@ -184,8 +184,11 @@ function render(src, key, en) {
 
     if (src.startsWith('<!--', lt)) {
       const end = src.indexOf('-->', lt);
-      // Korean notes for maintainers: the English page carries none.
+      // Korean notes for maintainers: the English page carries none. Also drop the
+      // indent that preceded the comment, so the generated file keeps no whitespace-only
+      // line where the note was (git diff --check flags those).
       i = end + 3;
+      out = out.replace(/[ \t]+$/, '');
       continue;
     }
 
