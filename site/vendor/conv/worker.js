@@ -167,12 +167,12 @@ async function buildBatch(db, files, zips, opts, post, t0) {
 async function decodeArt(file, lang) {
   if (!file) return null;
   if (typeof createImageBitmap !== 'function')
-    throw coded('image', L(lang, '이미지를 읽을 수 없습니다: 이 브라우저에는 createImageBitmap이 없습니다.',
+    throw coded('image', L(lang, '이미지를 읽지 못했습니다: 이 브라우저에는 createImageBitmap이 없습니다.',
       'Cannot decode image: browser has no createImageBitmap.'));
   try {
     return await createImageBitmap(file);
   } catch {
-    throw coded('image', L(lang, `이미지를 읽을 수 없습니다: ${file.name}`, `Cannot decode image: ${file.name}`));
+    throw coded('image', L(lang, `이미지를 읽지 못했습니다: ${file.name}`, `Cannot decode image: ${file.name}`));
   }
 }
 

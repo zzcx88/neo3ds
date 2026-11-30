@@ -248,7 +248,7 @@ public sealed class CiaBuilder
             string path = ToolPath(tool);
             if (!File.Exists(path))
                 throw new ConverterException(FailureKind.Wasm,
-                    L($"{path} 파일이 없습니다. 변환기 폴더를 통째로 옮겼는지 확인하세요.", $"{path} is missing. Keep the converter folder together when moving it."));
+                    L($"{path} 파일이 없습니다. 변환기 폴더를 통째로 옮기지 않았는지 확인하세요.", $"{path} is missing. Keep the converter folder together when moving it."));
         }
     }
 
@@ -366,7 +366,7 @@ public sealed class CiaBuilder
         ?? new ConverterException(FailureKind.Unsupported, job.Problem ?? L("지원하지 않는 게임입니다.", "This game is not supported."));
 
     static ConverterException MissingBios() => new(FailureKind.Bios,
-        L("neogeo.zip(바이오스)을 찾을 수 없습니다. 롬 zip과 같은 폴더에 넣어주세요.", "neogeo.zip (BIOS) not found. Put it in the same folder as the game zip."));
+        L("neogeo.zip(바이오스)을 찾지 못했습니다. 롬 zip과 같은 폴더에 넣어 주세요.", "neogeo.zip (BIOS) not found. Put it in the same folder as the game zip."));
 
     string PrepareRomFs(CiaJob job, string work)
     {

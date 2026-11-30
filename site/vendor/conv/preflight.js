@@ -10,7 +10,7 @@ import { pickFailureCode } from './errors.js';
 // CiaBuilder.cs:129 is folder-based ("put it in the same folder"); the page
 // drops files, so the KO wording says "drop it together with the game zip".
 export const BIOS_MISSING = 'neogeo.zip (BIOS) not found. Drop it together with the game zip.';
-const BIOS_MISSING_KO = 'neogeo.zip(바이오스)이 없습니다. 게임 zip과 함께 올리세요.';
+const BIOS_MISSING_KO = 'neogeo.zip(바이오스)이 없습니다. 게임 zip과 함께 올려 주세요.';
 export const biosMissing = (lang) => L(lang, BIOS_MISSING_KO, BIOS_MISSING);
 
 // One row per game zip: {name, ok, title, set, code, problem, missing, mismatch,

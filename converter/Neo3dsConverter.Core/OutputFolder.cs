@@ -146,8 +146,8 @@ public static class OutputFolder
 
     static string MoveWarning(IReadOnlyList<string> paths, bool restoreFailed) =>
         (restoreFailed
-            ? Lang.L("결과를 묶음 폴더로 옮기지 못했고 일부 파일의 복구에도 실패했어요. 현재 결과 위치:", "The batch move failed and some files could not be restored. Current result locations:")
-            : Lang.L("결과를 묶음 폴더로 옮기지 못했어요. 현재 결과 위치:", "The batch move failed. Current result locations:"))
+            ? Lang.L("결과를 묶음 폴더로 옮기지 못했고 일부 파일의 복구에도 실패했습니다. 현재 결과 위치:", "The batch move failed and some files could not be restored. Current result locations:")
+            : Lang.L("결과를 묶음 폴더로 옮기지 못했습니다. 현재 결과 위치:", "The batch move failed. Current result locations:"))
         + "\n" + string.Join("\n", paths);
 
     /// <summary>Shows the folder in Explorer, Finder or the Linux file manager. A failure is quiet:

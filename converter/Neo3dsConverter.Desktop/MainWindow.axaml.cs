@@ -155,7 +155,7 @@ public partial class MainWindow : Window
         RomsetLabel.Foreground = job.Game != null ? Ok : Bad;
         BiosLabel.Text = job.BiosZip != null
             ? Lang.L("✔ neogeo.zip 발견", "✔ neogeo.zip found")
-            : Lang.L("✘ neogeo.zip 없음 (롬과 같은 폴더에 넣어주세요)", "✘ no neogeo.zip (put it next to the game zip)");
+            : Lang.L("✘ neogeo.zip 없음 (롬과 같은 폴더에 넣어 주세요)", "✘ no neogeo.zip (put it next to the game zip)");
         BiosLabel.Foreground = job.BiosZip != null ? Ok : Bad;
         // #329: a convertible game is named by its title; a blocked one by the plain verdict
         // only, because RomName is the user's zip file name.
@@ -171,9 +171,9 @@ public partial class MainWindow : Window
 
     /// <summary>#115: what to do with the file we just built.</summary>
     internal static string DoneMessage(bool pack, string file) => (pack
-        ? Lang.L("런처용 파일을 만들었습니다. SD카드의 /neo3ds/games/ 폴더에 복사하세요 (런처 CIA가 설치돼 있어야 합니다).",
+        ? Lang.L("런처용 파일을 만들었습니다. SD 카드의 /neo3ds/games/ 폴더에 복사하세요 (런처 CIA가 설치돼 있어야 합니다).",
                  "The launcher file is ready. Copy it to /neo3ds/games/ on the SD card (the launcher CIA must be installed).")
-        : Lang.L("CIA를 만들었습니다. [3DS로 보내기]로 바로 설치하거나, SD카드에 복사해 FBI로 설치하세요.",
+        : Lang.L("CIA를 만들었습니다. [3DS로 보내기]로 바로 설치하거나, SD 카드에 복사해 FBI로 설치하세요.",
                  "The CIA is ready. Use [Send to 3DS], or copy it to the SD card and install it with FBI."))
         + $"\n\n{file}";
 
@@ -431,8 +431,8 @@ public partial class MainWindow : Window
             if (gathered.Folder != null) Log(Lang.L("묶음 폴더: ", "Batch folder: ") + gathered.Folder);
             if (gathered.Warning != null) Log(gathered.Warning);
             string msg = (pack
-                ? Lang.L($"런처용 파일 {done.Count}개: SD카드 /neo3ds/games/에 복사하세요.", $"{done.Count} launcher files: copy to /neo3ds/games/ on the SD card.")
-                : Lang.L($"CIA {done.Count}개. [3DS로 보내기]로 바로 설치하거나, SD카드에 복사해 FBI로 설치하세요.", $"{done.Count} CIAs. Use [Send to 3DS], or copy them to the SD card and install with FBI."))
+                ? Lang.L($"런처용 파일 {done.Count}개: SD 카드 /neo3ds/games/에 복사하세요.", $"{done.Count} launcher files: copy to /neo3ds/games/ on the SD card.")
+                : Lang.L($"CIA {done.Count}개. [3DS로 보내기]로 바로 설치하거나, SD 카드에 복사해 FBI로 설치하세요.", $"{done.Count} CIAs. Use [Send to 3DS], or copy them to the SD card and install with FBI."))
                 + $"\n\n{gathered.Folder ?? outDir}";
             if (gathered.Warning != null) msg += "\n\n" + gathered.Warning;
             // #329: catalog names and plain words only; the per-game raw text is in the log.
