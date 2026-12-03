@@ -25,6 +25,7 @@ remain in the source files.
 | Avalonia (cross-platform GUI, NuGet) | converter build | AvaloniaUI OÜ | MIT |
 | QRCoder (QR images, NuGet) | converter build | Raffael Herrmann | MIT |
 | Noto Sans KR (bundled Korean UI font subset, Linux only) | `converter/Neo3dsConverter.Desktop/Assets/Fonts/`, full text in `converter/assets/fonts/OFL.txt` | Google Fonts, Sandoll | OFL-1.1 |
+| Galmuri 2.40.3 (site pixel font, self-hosted woff2) | `site/fonts/` | Minseo Lee (quiple) | OFL-1.1 (license text as in `converter/assets/fonts/OFL.txt`) |
 Because Cyclone 68000 and DrZ80 are only free for non-commercial use, **neo3ds as a whole may only
 be used and distributed non-commercially.** gngeo itself has shipped with these two cores for years
 under the same arrangement.
