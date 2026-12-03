@@ -83,13 +83,17 @@ python3 -m py_compile scripts/*.py
 | `README.md` | `README.ko.md` |
 | `docs/TECHNICAL.md` | `docs/TECHNICAL.ko.md` |
 | `converter/assets/README.txt` (릴리스 zip 동봉) | 변환기 GUI·설치 절차가 바뀌면 KO·EN 두 절 모두 |
-| `site/ko/{index,convert,privacy,manual}.html` + `site/app.js`(EN 표) | `node scripts/gen_site_i18n.mjs` → 영어 페이지 생성 |
-| `converter/assets/neogeo_games.json` | `python3 scripts/gen_site_games.py` → `site/games.js` |
+| `site/ko/{index,convert,download,privacy,manual}.html` + `site/app.js`(EN 표) | `node scripts/gen_site_i18n.mjs` → 영어 페이지 생성 |
+| `converter/assets/neogeo_games.json` | `python3 scripts/gen_site_games.py` → `site/games.js`·호환 표, `python3 scripts/gen_site_series.py` → 시리즈 페이지, `site/llms.txt` 수치 확인 |
+| `scripts/site_series_data.py` (시리즈 정의) | `python3 scripts/gen_site_series.py` + 두 소개 페이지의 시리즈 링크 |
+| README 조작 표 | `site/ko/manual.html` 조작 표 (`site_gate.sh`가 대조) |
 | `site/releases.json` (릴리스별 볼드 제목 + 점 목록 축약형) | `python3 scripts/gen_site_changelog.py` → 사이트 changelog, `python3 scripts/gen_changelog.py` → `CHANGELOG.md` |
 | `site/web-updates.json` (웹 변환기 사용자 체감 변경, 날짜별 요약 + 목록) | `python3 scripts/gen_site_changelog.py` → 사이트 changelog 웹 탭 |
 | `<Version>` (`converter/Directory.Build.props`) | `site/releases.json` 최상단 항목 + 위 생성기 2개 |
 
-생성 파일은 손으로 고치지 않는다: `site/games.js`, `site/compat.html`, `site/ko/compat.html`, `site/changelog.html`, `site/ko/changelog.html`, `CHANGELOG.md`, `site/vendor/conv/version.js`.
+생성 파일은 손으로 고치지 않는다: `site/games.js`, `site/compat.html`, `site/ko/compat.html`, `site/changelog.html`, `site/ko/changelog.html`, `site/series/`, `site/ko/series/`, 루트 영어 페이지(`site/{index,convert,download,privacy,manual}.html`), `site/sitemap.xml`, `CHANGELOG.md`, `site/vendor/conv/version.js`.
+
+사이트 문구를 윤문할 때 숫자·롬셋 이름·칩 이름이 빠지면 `python3 scripts/check_site_facts.py`가 실패한다. 의도한 변경만 `--allow <토큰>`으로 승인한다 (#347).
 
 ## 6. 커밋과 PR
 
