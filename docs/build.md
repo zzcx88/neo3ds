@@ -59,6 +59,10 @@ Neo3dsConverter.exe --launcher [저장 폴더]
 - 게임 롬 zip과 `neogeo.zip`을 같은 폴더에, zip 이름은 MAME 이름 유지
 - Title ID는 zip 파일명에서 고정 생성 → 같은 zip으로 다시 만들면 기존 설치 위에 덮어쓴다
 - `--title`·`--icon`·`--banner`·`--set`은 zip 1개일 때만 (여러 개와 함께 쓰면 오류)
+- 저장 폴더를 생략하면 zip 옆에 저장한다. `--launcher`는 `~/Downloads`(없으면 `~/Documents`)가 기본이다 (`OutputFolder.DefaultDir`)
+- 결과가 2개 이상이면 저장 폴더 안의 `neo3ds-batch-YYYYMMDD-HHMMSS` 폴더로 옮기고(같은 초에 다시 돌리면 `-2`, `-3`…), `OK` 줄에 최종 경로를, 마지막 줄에 `DIR <폴더>`를 낸다. 같은 롬셋 이름이 겹치면 `<롬셋>-2`처럼 이름을 나눈다 (#404·#407)
+- 창(GUI) 배치는 코어 1개를 남겨 창과 로그가 멈추지 않게 한다. 단일 변환과 CLI는 모든 코어를 쓴다 (`ParallelLimit`, #403)
+- 고른 시스템(`--system`)의 BIOS가 `neogeo.zip`에 없으면 있는 쪽으로 만들고 빠진 칩 이름과 함께 경고한다 (`BiosChoice`, #418)
 - `--pack`: CIA 대신 런처용 `.neo3ds` 파일 생성
 - `NEO3DS_CXI=1` 환경변수: CIA와 함께 Azahar용 CXI도 생성
 - `NEO3DS_DEBUG=1`: 실패 시 원문 예외와 스택 트레이스 출력 (평소에는 쉬운 말 두 문장만 낸다)
@@ -196,6 +200,9 @@ py scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json
   **오프라인 변환기·런처·엔진 릴리스 타임라인**이 기본 탭이고 출처는 `site/releases.json`, **웹 변환기 업데이트** 탭은 `site/web-updates.json`(날짜별 KO/EN 한 줄 요약 + 변경 목록, 최신순)이다. 웹 탭은 버전이 없으므로 버전 자리에 날짜당 한 줄 요약을 쓰고 타임라인 모양은 같다 (#389). 두 탭 모두 항목은 볼드 제목 한 줄 + 그 아래 점 목록이고, 점 하나가 문장 하나다 (#398).
   웹 변환기에서 사용자가 체감하는 변경은 그 변경을 넣는 커밋에서 웹 업데이트 항목 하나를 함께 추가한다 — 웹 전용 변경은 `<Version>`을 올리지 않는다.
   릴리스마다 `site/releases.json` 항목 하나를 추가하고 `python3 scripts/gen_site_changelog.py`를 돌린다. 최상단 버전이 `<Version>`과 다르면 게이트 실패 (#166)
+- `series/<slug>.html` — 시리즈별 롬셋 랜딩 페이지 12종 (EN·KO 둘 다 생성물, #186). `ko/series/<slug>.html` — 한국어판.
+  시리즈 정의는 `scripts/site_series_data.py`, 게임 행은 `neogeo_games.json`에서 온다. 두 소개 페이지가 모든 시리즈를 링크해야 한다 (#198)
+- `llms.txt` — AI 검색용 요약 (손으로 쓴다). 롬셋 수·시리즈 링크가 게임 DB와 어긋나면 `scripts/check_llms_txt.py`가 실패한다 (#351)
 - `sitemap.xml`, `media/og.png`(EN 카드), `media/og-ko.png`(KO 카드), `media/favicon.svg` — 색인·공유 (#130).
   카드 아트를 다시 만들면 `og:image` URL의 `?v=N`을 올린다 — 스크래퍼가 URL로 캐시하므로 그대로면 옛 그림이 계속 보인다 (#213)
 - `vendor/` — WASM 3종 + `engine.elf` + `neogeo_games.json` (CI가 빌드·스테이징, git 제외)
@@ -212,6 +219,7 @@ romfs 실패 사유 분해도 `stage` 한 속성에 접는 것이라 이벤트·
 
 ```bash
 python3 scripts/gen_site_games.py    # site/games.js + compat.html (EN) + ko/compat.html
+python3 scripts/gen_site_series.py   # site/series/*.html + ko/series/*.html (출처: site_series_data.py + 게임 DB)
 python3 scripts/gen_site_changelog.py  # site/changelog.html + ko/changelog.html (출처: site/releases.json + site/web-updates.json)
 node scripts/gen_site_i18n.mjs       # site/{index,convert,download,privacy,manual}.html (EN 문자열 출처: site/app.js 의 EN 표)
 python3 scripts/gen_site_seo.py      # site/sitemap.xml
@@ -230,7 +238,13 @@ CI는 같은 생성기를 돌려 산출물이 커밋본과 같은지 확인한�
 `site/` 검증 게이트(`bash scripts/site_gate.sh`, PR에서도 실행): JS `node --check` · 14개 페이지 태그 균형 ·
 KO 원본의 `data-i18n` 키가 모두 `app.js` EN 표에 존재 · 루트 7페이지에 `data-i18n`/한글 잔재 0 ·
 통계 페이지 12개의 Umami 태그 존재 · `sitemap.xml`·canonical·hreflang·og:image(로케일별) 일치 ·
-패치노트 최상단 버전 = `converter/Directory.Build.props` `<Version>`.
+패치노트 최상단 버전 = `converter/Directory.Build.props` `<Version>` · 소개 페이지 데모의 `v<Version>` ·
+`site/web-updates.json` 날짜 형식·순서와 패치노트 두 탭 구조 · 두 소개 페이지의 시리즈 링크 ·
+README 조작 표 = `manual.html` · `CHANGELOG.md` 최신 · 문구의 수치·롬셋·칩 이름 보존(`check_site_facts.py`, #347) ·
+`llms.txt` 대조(`check_llms_txt.py`, #351).
+
+`check_site_facts.py`는 문구 윤문에서 숫자·롬셋 이름·대문자 약어·URL이 사라지면 실패한다.
+의도한 변경이면 `--allow <토큰>`으로 승인하거나, 검토한 윤문 커밋에서만 `--save`로 기준선(`scripts/site_facts_baseline.json`)을 다시 쓴다.
 
 수동 실행: Actions → Pages → Run workflow.
 로컬 재현: `bash scripts/build_wasm.sh` (전제: §1 엔진 빌드 + emsdk) 후 `site/`를 정적 서버로.
