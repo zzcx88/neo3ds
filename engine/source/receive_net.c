@@ -261,7 +261,7 @@ static DlResult read_batch(int sock, FILE *out, char *buf, int *fill, u64 length
 				*fill = 0;
 			}
 		} else if (r == 0 || (errno != EWOULDBLOCK && errno != EAGAIN)) {
-			recv_set_reason("The connection ended before the whole file came.");
+			recv_set_reason("The connection ended before the file arrived.");
 			return DL_FAILED;
 		} else {
 			wait_socket(sock, POLLIN, 4);

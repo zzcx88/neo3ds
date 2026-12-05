@@ -99,7 +99,7 @@ const char *recv_parse_list(const char *text, Item *out, int *count) {
 		if (why) return why;
 		if (n && (out[n].t.ip != out[0].t.ip || out[n].t.port != out[0].t.port)) return bad;
 		for (int j = 0; j < n; j++)
-			if (!strcasecmp(out[j].t.name, out[n].t.name)) return "This code has one file name twice.";
+			if (!strcasecmp(out[j].t.name, out[n].t.name)) return "This code lists a file twice.";
 		n++;
 		if (!end) break;
 		p = end + 1;

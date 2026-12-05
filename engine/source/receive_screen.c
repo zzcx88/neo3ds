@@ -52,7 +52,7 @@ void recv_draw_progress(u64 got, u64 total, u32 bytes_per_second) {
 void recv_scan_status(const char *s) {
 	ui_fill(0, 70, 320, 60, UI_BG);
 	recv_line(80, s, UI_ACCENT);
-	recv_line(100, "Show the code of a .neo3ds file.", UI_DIM);
+	recv_line(100, "Show a .neo3ds file's QR code.", UI_DIM);
 	ui_flush();
 }
 
