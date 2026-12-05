@@ -125,7 +125,7 @@ SERIES = [
             'h1': 'Fatal Fury and Garou on the 3DS',
             'lede': 'The 1991 original, three sequels, three Real Bout games and Garou: Mark of the Wolves, {count} sets including revisions and bootlegs.',
             'prose': [
-                "Fatal Fury started SNK's two-plane fighting series in 1991, Real Bout rebuilt it in 1995, and Garou closed the line in 1999 with a new cast and a time skip.",
+                "Fatal Fury introduced SNK's two-plane fighting in 1991, Real Bout rebuilt it in 1995, and Garou closed the line in 1999 with a new cast and a time skip.",
                 'The Real Bout sets carry no protection and convert as they are. SMA protection belongs to the Garou carts, garou.zip among them. neogeo.zip is needed for every set, so keep it in the batch either way.',
             ],
         },
@@ -251,7 +251,7 @@ SERIES = [
         'en': {
             'name': 'Puzzle Bobble',
             'title': 'Puzzle Bobble on 3DS — Neo Geo romsets | neo3ds',
-            'desc': 'Puzzle Bobble, Bust-A-Move Again and Puzzle De Pon on the Neo Geo, {count} romsets with 3DS conversion status; the bootleg is marked as one and still converts.',
+            'desc': 'Puzzle Bobble, Bust-A-Move Again and Puzzle De Pon on the Neo Geo, {count} romsets with 3DS conversion status; the bootleg is marked as such.',
             'h1': 'Puzzle Bobble on the 3DS',
             'lede': "Taito's bubble puzzler and the Puzzle De Pon sets Visco built on the same board, {count} romsets.",
             'prose': [
