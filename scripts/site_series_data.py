@@ -36,7 +36,7 @@ SERIES = [
             'title': 'Metal Slug on 3DS — {count} romsets as CIAs | neo3ds',
             'desc': 'All {count} Metal Slug romsets neo3ds recognizes, with their 3DS conversion status. {ok} convert to installable CIAs; bootlegs and hacks are marked as such.',
             'h1': 'Metal Slug on the 3DS',
-            'lede': 'Five numbered games, X, and the revision, bootleg and hack sets beside them, {count} romsets in the game database.',
+            'lede': 'Five numbered games, X, and the revisions, bootlegs and hack sets beside them, {count} romsets in the game database.',
             'prose': [
                 'Nazca shipped the first Metal Slug on the MVS in 1996, and SNK kept the series on the same board through Metal Slug 5 in 2003. The game database holds {count} sets for the series, and {ok} of them convert.',
                 'Start with mslug3.zip or mslugx.zip, and drop neogeo.zip in the same batch. Each game lands as its own CIA with its own HOME menu icon.',
@@ -318,9 +318,9 @@ SERIES = [
         'ko': {
             'name': '킹 오브 더 몬스터즈',
             'title': '킹 오브 더 몬스터즈 3DS — 롬셋 {count}종 | neo3ds',
-            'desc': '킹 오브 더 몬스터즈 1, 2와 리비전, 프로토타입까지 네오지오 롬셋 {count}종의 3DS 변환 지원 상태. {ok}종이 CIA로 변환됩니다.',
+            'desc': '킹 오브 더 몬스터즈 1, 2와 리비전 두 종, 프로토타입까지 네오지오 롬셋 {count}종의 3DS 변환 지원 상태. {ok}종이 CIA로 변환됩니다.',
             'h1': '킹 오브 더 몬스터즈 3DS',
-            'lede': '1991년과 1992년의 괴수 프로레슬링 두 작품 {count}종.',
+            'lede': '1991년과 1992년의 괴수 프로레슬링 두 작품, 리비전 두 종과 프로토타입까지 {count}종.',
             'prose': [
                 '다섯 세트 모두 보호 칩이 없어 그대로 변환됩니다. kotm.zip과 kotm2.zip이 부모 롬셋이고 kotm2p.zip은 속편의 프로토타입이라 동작이 다를 수 있습니다.',
                 '킹 오브 더 몬스터즈는 거대 괴수들을 링에 올리고 라운드 사이에 도시를 부수게 했습니다. 속편은 경기마다 세 번째 괴수를 붙이고 기술을 늘렸습니다.',
@@ -329,9 +329,9 @@ SERIES = [
         'en': {
             'name': 'King of the Monsters',
             'title': 'King of the Monsters on 3DS — both games | neo3ds',
-            'desc': 'King of the Monsters and its 1992 sequel, with a revision and a prototype, {count} romsets, {ok} converting to installable 3DS CIAs.',
+            'desc': 'King of the Monsters and its 1992 sequel, with two revisions and a prototype, {count} romsets, {ok} converting to installable 3DS CIAs.',
             'h1': 'King of the Monsters on the 3DS',
-            'lede': 'Two kaiju wrestling games from 1991 and 1992, {count} sets including a revision and a prototype.',
+            'lede': 'Two kaiju wrestling games from 1991 and 1992, {count} sets including two revisions and a prototype.',
             'prose': [
                 'All five sets carry no protection chip and convert as they are. kotm.zip and kotm2.zip are the parent sets; kotm2p.zip is a prototype of the sequel and may behave differently.',
                 'King of the Monsters put giant monsters in a wrestling ring and let them flatten the city between rounds. The sequel added a third monster to each match and a wider move set.',
