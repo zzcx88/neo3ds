@@ -38,7 +38,7 @@ Works in Chrome, Edge, Firefox and Safari. Converting KOF '98 took about 7 secon
 2. With several zips, a list shows what was recognized and why anything can't be converted (unknown romset, missing chips, missing `neogeo.zip`, unsupported cart). Only convertible games are converted; one failure does not stop the rest.
 3. Pick the output: **Launcher file** (`.neo3ds`) or **CIA** (one HOME menu app per game). The launcher app itself is on the [download page](https://zzcx88.github.io/neo3ds/download.html).
 4. Change **System** or **Region** if you like:
-   - **System** is the BIOS the game starts on. Automatic picks the home (AES) BIOS; arcade (MVS) is only for games changed for arcade boards. If the neogeo.zip you drop has only one of them, the build follows that one and the converter says so. It can be switched on the 3DS too when both are packed.
+   - **System** is the BIOS the game starts on. Automatic picks the home (AES) BIOS; arcade (MVS) is only for games changed for arcade boards. If the neogeo.zip you drop has only one of them, the build follows that one and the converter says so. You can switch it on the 3DS too when both are packed.
    - **Region** is the console region the game sees (Europe/Asia by default). **Japan** gives content only the Japanese versions have, such as the blood in Metal Slug.
 5. For CIAs you can replace the generated **icon and banner** before converting (select a game row to edit that game). Pictures are centre-cropped to 48×48 / 256×128.
 6. Press the build button and save the results, one by one or with **[Download all (N)]** as one ZIP. The dialog asks where to save, because a whole-romset bundle runs to several GB; browsers without a save dialog (Firefox, Safari) get the ZIP in 1 GB parts that each open on their own.
@@ -86,7 +86,7 @@ neo3ds-converter --launcher [out-dir]
 neo3ds-converter --help
 ```
 
-- Several zips are converted one after the other (`--title`, `--icon`, `--banner` and `--set` need a single zip). Files go to `out-dir`, or next to the zip without it; two or more results are moved into a `neo3ds-batch-YYYYMMDD-HHMMSS` folder there, each `OK` line shows the final path and the last line is `DIR <folder>`.
+- Several zips are converted one after the other (`--title`, `--icon`, `--banner` and `--set` need a single zip). Files go to `out-dir`, or next to the zip without it; two or more results are moved into a `neo3ds-batch-YYYYMMDD-HHMMSS` folder there. Each `OK` line shows the final path and the last line is `DIR <folder>`.
 - `--set` picks another version inside a merged zip (e.g. `kof98.zip --set kof98h`).
 - `--system`: home `aes` / arcade `mvs`; automatic when left out.
 - `--region`: Europe/Asia `eu`, Japan `jp` or USA `us`; `eu` when left out.
@@ -115,7 +115,7 @@ There is a [3DS manual](https://zzcx88.github.io/neo3ds/manual.html) with screen
 
 Press **Y** or tap **Y:QR**, then point the outer camera at the QR code from **Send to 3DS** in the [offline converter](#offline-converter-optional). One QR holds up to six files; with two or more, the launcher shows their names, sizes and the free space first. The PC and the 3DS must be on the same router, and the 3DS is 2.4 GHz Wi-Fi only. The web converter cannot send, so use the offline converter even for files made on the web.
 
-**Updating only takes the launcher.** The engine lives in the launcher, so the `.neo3ds` files you already made run on a new version as they are. Per-game CIAs carry their own engine and have to be converted again. Key configs and backup RAM carry over; quick saves from another version can't be loaded.
+**Updating only needs the launcher.** The engine lives in the launcher, so the `.neo3ds` files you already made run on a new version as they are. Per-game CIAs carry their own engine and have to be converted again. Key configs and backup RAM carry over; quick saves from another version can't be loaded.
 
 To use per-game CIAs instead, copy the `.cia` to the SD card and install it in FBI (SD → the file → **Install CIA**). A game shares its key config, backup RAM and quick saves between its CIA and the launcher.
 
