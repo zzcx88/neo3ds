@@ -63,7 +63,7 @@ export async function pickGame(db, RomSetCls, files, name, { set = null, lang = 
   const exact = db.find(set ?? name);
   if (!exact) return {
     game: null, code: 'notromset', problem: L(lang,
-      `'${name}'은(는) MAME 네오지오 롬셋 이름이 아닙니다. MAME 롬셋 zip만 지원합니다. zip 파일 이름을 바꾸지 마세요.`,
+      `'${name}' zip은 MAME 네오지오 롬셋 이름이 아닙니다. MAME 롬셋 zip만 지원합니다. zip 파일 이름을 바꾸지 마세요.`,
       `'${name}' is not a MAME Neo Geo romset name. Only MAME romset zips are supported; keep the zip's original file name.`),
     missing: [], mismatch: [], parent: null, versionMismatch: false, romset: null,
   };
