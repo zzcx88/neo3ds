@@ -173,7 +173,7 @@ public static class FailureText
                 $"{n} is missing required ROM files{(missingList.Length > 0 ? $" (chips: {missingList})" : "")}. " +
                 (p != null ? $"Put every zip of the same romset version in the same folder, plus {p}.zip (the parent romset)." : "Put every zip of the same romset version in the same folder.")),
             FailureKind.Unsupported => L(
-                $"{n}은(는) 이 변환기가 지원하지 않는 카트리지입니다. 지원 목록에 있는 다른 게임을 골라 주세요.",
+                $"이 변환기는 {n} 카트리지를 지원하지 않습니다. 지원 목록에서 다른 게임을 골라 주세요.",
                 $"{n} uses a cartridge this converter does not support. Pick another game from the supported list."),
             FailureKind.Zip => L(
                 $"{n} zip을 읽지 못했습니다. zip이 손상되지 않았는지 확인하고 다시 골라 주세요.",
@@ -185,7 +185,7 @@ public static class FailureText
                 "메모리가 부족합니다. 다른 프로그램을 닫고 다시 시도해 주세요.",
                 "The computer ran out of memory. Close other programs and try again."),
             FailureKind.Wasm => L(
-                "변환 도구가 중간에 멈췄습니다. 변환기 폴더를 통째로 둔 채 다시 실행해 주세요.",
+                "변환 도구가 중간에 멈췄습니다. 변환기 폴더를 그대로 두고 다시 실행해 주세요.",
                 "A conversion tool stopped in the middle. Keep the converter folder together and run it again."),
             FailureKind.Crash => L(
                 "변환 작업이 예기치 않게 끝났습니다. 다시 시도하고, 계속되면 신고해 주세요.",
@@ -194,7 +194,7 @@ public static class FailureText
                 $"{n} zip 안의 항목이 손상됐습니다. 다른 롬셋 zip으로 다시 골라 주세요.",
                 $"An entry inside the {n} zip is damaged. Pick a different romset zip."),
             FailureKind.CrcMismatch => L(
-                $"{n}이(가) 기대한 버전과 다릅니다{(wrongList.Length > 0 ? $"(다른 버전 칩: {wrongList})" : "")}. " +
+                $"{n} 롬셋이 기대한 버전과 다릅니다{(wrongList.Length > 0 ? $"(다른 버전 칩: {wrongList})" : "")}. " +
                 (p != null ? $"MAME 롬셋 zip 원본과 {p}.zip(부모 롬셋)을 같은 폴더에 두세요." : "MAME 롬셋 zip 원본을 같은 폴더에 두세요."),
                 $"{n} is a different version than expected{(wrongList.Length > 0 ? $" (chips: {wrongList})" : "")}. " +
                 (p != null ? $"Put the original MAME romset zip in the same folder, plus {p}.zip (the parent romset)." : "Put the original MAME romset zip in the same folder.")),
@@ -206,7 +206,7 @@ public static class FailureText
                 $"Something went wrong while processing {n} graphics. Try again; if it keeps happening, send a report."),
             // The command-line message is already an instruction; Plain() is not used for it.
             FailureKind.Usage => L(
-                "명령줄 사용법이 맞지 않습니다. --help로 사용법을 확인해 주세요.",
+                "명령줄 사용법이 맞지 않습니다. --help로 확인해 주세요.",
                 "The command line is not right. Run --help to see the usage."),
             _ => L(
                 "확실한 원인을 찾지 못했습니다. 다시 시도해 보고, 계속되면 신고해 주세요.",

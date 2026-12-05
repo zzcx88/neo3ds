@@ -323,7 +323,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Log(Lang.L("이미지를 읽을 수 없습니다: ", "Can't read the picture: ") + FailureText.LogLines(ex));
+            Log(Lang.L("이미지를 읽지 못했습니다: ", "Can't read the picture: ") + FailureText.LogLines(ex));
         }
     }
 
@@ -519,7 +519,7 @@ public partial class MainWindow : Window
         {
             sendDialog = null;
             dialog.Dispose();
-            Log(Lang.L("3DS 전송을 마쳤습니다.", "Stopped sending to the 3DS."));
+            Log(Lang.L("3DS 전송을 멈췄습니다.", "Stopped sending to the 3DS."));
         };
         dialog.Window.Show(this);
         return dialog;

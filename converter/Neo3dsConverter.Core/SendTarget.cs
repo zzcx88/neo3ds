@@ -91,8 +91,8 @@ public abstract record BatchRefusal
     public sealed record MixedKinds : BatchRefusal
     {
         public override string Reason => Lang.L(
-            "CIA와 팩은 함께 보낼 수 없습니다. CIA는 FBI, 팩은 런처 — 두 번 전송하세요.",
-            "CIA and pack files cannot be sent together. CIA goes to FBI, packs go to the launcher — send them in two batches.");
+            "CIA와 팩은 함께 보낼 수 없습니다. CIA는 FBI, 팩은 런처로 두 번 전송하세요.",
+            "CIA and pack files cannot be sent together. CIA goes to FBI and packs go to the launcher, so send them in two batches.");
     }
 
     /// <summary>Two chosen files share one base name; the 3DS list could not tell them apart.</summary>
