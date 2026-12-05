@@ -34,7 +34,7 @@
 
 Chrome, Edge, Firefox, Safari에서 됩니다. 테스트 PC에서 KOF '98 변환에 약 7초 걸렸습니다.
 
-1. [웹 변환기](https://zzcx88.github.io/neo3ds/ko/convert.html)를 열고 게임 zip과 `neogeo.zip`을 함께 넣습니다. MAME 파일 이름(`kof99.zip`, `mslug3.zip` 등)은 그대로 둡니다. 합본(merged) 롬셋이면 부모 zip도 같이 넣습니다.
+1. [웹 변환기](https://zzcx88.github.io/neo3ds/ko/convert.html)를 열고 게임 zip과 `neogeo.zip`을 함께 넣습니다. MAME 파일 이름(`kof99.zip`, `mslug3.zip` 등)은 그대로 둡니다. 분할(split) 롬셋이면 부모 zip도 같이 넣습니다.
 2. zip이 여러 개면 인식된 게임과 변환할 수 없는 이유(모르는 롬셋, 칩 누락, `neogeo.zip` 없음, 미지원 카트)가 목록으로 나옵니다. 변환할 수 있는 게임만 변환하고 한 게임이 실패해도 나머지는 계속합니다.
 3. 결과물을 고릅니다: **런처용 파일**(`.neo3ds`) 또는 **CIA**(게임마다 HOME 메뉴 앱 하나). 런처 앱은 [다운로드 페이지](https://zzcx88.github.io/neo3ds/ko/download.html)에서 받습니다.
 4. 필요하면 **시스템**과 **지역**을 바꿉니다.

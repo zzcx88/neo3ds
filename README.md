@@ -34,7 +34,7 @@ You need MAME romset zips of games you own, plus `neogeo.zip`. No ROMs are inclu
 
 Works in Chrome, Edge, Firefox and Safari. Converting KOF '98 took about 7 seconds on our test PC.
 
-1. Open the [web converter](https://zzcx88.github.io/neo3ds/convert.html) and drop the game zip(s) with `neogeo.zip`. Keep the MAME file names (`kof99.zip`, `mslug3.zip`...). For merged sets, drop the parent zip too.
+1. Open the [web converter](https://zzcx88.github.io/neo3ds/convert.html) and drop the game zip(s) with `neogeo.zip`. Keep the MAME file names (`kof99.zip`, `mslug3.zip`...). For split sets, drop the parent zip too.
 2. With several zips, a list shows what was recognized and why anything can't be converted (unknown romset, missing chips, missing `neogeo.zip`, unsupported cart). Only convertible games are converted; one failure does not stop the rest.
 3. Pick the output: **Launcher file** (`.neo3ds`) or **CIA** (one HOME menu app per game). The launcher app itself is on the [download page](https://zzcx88.github.io/neo3ds/download.html).
 4. Change **System** or **Region** if you like:
