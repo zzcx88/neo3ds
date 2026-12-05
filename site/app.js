@@ -20,7 +20,7 @@ const EN = {
   'hero.lede2': 'Convert in your browser or use the PC converter.',
   'hero.lede3': 'Install the launcher to pick games from a list.',
   'hero.st1': 'romsets convert', 'hero.st2': 'played on hardware', 'hero.st3': 'in tested games',
-  'hero.notes': 'Release notes',
+  'hero.notes': 'Changelog',
   /* #376: static product explanation under the hero copy — readable without JS */
   'hero.about1': 'Neo Geo is SNK\'s arcade board (MVS) and its home console (AES). neo3ds is a converter that turns those romsets into files a 3DS can install, plus an engine that runs the games on the 3DS.',
   'hero.about2': 'The output comes in two shapes: a CIA installed per game, or a <code>.neo3ds</code> file that puts many games inside one launcher app. No roms or BIOS are included; you can only build from files you own.',
