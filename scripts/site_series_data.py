@@ -23,9 +23,9 @@ SERIES = [
         'ko': {
             'name': '메탈슬러그',
             'title': '메탈슬러그 3DS — 롬셋 {count}종 CIA 변환 | neo3ds',
-            'desc': '네오지오 메탈슬러그 롬셋 {count}종의 3DS 변환 지원 상태. {ok}종이 설치 가능한 CIA로 나옵니다. 해적판, 개조판도 구분해 표기.',
+            'desc': '네오지오 메탈슬러그 롬셋 {count}종의 3DS 변환 지원 상태. {ok}종이 설치 가능한 CIA로 나옵니다. 해적판과 개조판도 구분해 표기.',
             'h1': '메탈슬러그 3DS',
-            'lede': '본편 5종과 X, 개조판과 부트렉까지 게임 DB 기준 {count}종.',
+            'lede': '본편 5종과 X, 리비전·해적판·개조판까지 게임 DB 기준 {count}종.',
             'prose': [
                 '나즈카가 1996년 MVS로 첫 작품을 냈고 SNK는 2003년 메탈슬러그 5까지 같은 기판에 시리즈를 이어 갔습니다. 게임 DB에 {count}종이 들어 있고 그중 {ok}종이 CIA로 변환됩니다.',
                 '처음이라면 mslug3.zip이나 mslugx.zip을 neogeo.zip과 함께 올리세요. 게임마다 CIA가 따로 나오고 HOME 메뉴 아이콘도 각각 붙습니다.',
@@ -34,9 +34,9 @@ SERIES = [
         'en': {
             'name': 'Metal Slug',
             'title': 'Metal Slug on 3DS — {count} romsets as CIAs | neo3ds',
-            'desc': 'Every Metal Slug romset neo3ds recognizes — {count} of them — with 3DS conversion status. {ok} convert to installable CIAs; bootlegs are marked as such.',
+            'desc': 'All {count} Metal Slug romsets neo3ds recognizes, with their 3DS conversion status. {ok} convert to installable CIAs; bootlegs and hacks are marked as such.',
             'h1': 'Metal Slug on the 3DS',
-            'lede': 'Five numbered games, X, and the bootleg and revision sets beside them, {count} romsets in the game database.',
+            'lede': 'Five numbered games, X, and the revision, bootleg and hack sets beside them, {count} romsets in the game database.',
             'prose': [
                 'Nazca shipped the first Metal Slug on the MVS in 1996, and SNK kept the series on the same board through Metal Slug 5 in 2003. The game database holds {count} sets for the series, and {ok} of them convert.',
                 'Start with mslug3.zip or mslugx.zip, and drop neogeo.zip in the same batch. Each game lands as its own CIA with its own HOME menu icon.',
@@ -54,7 +54,7 @@ SERIES = [
         'ko': {
             'name': '킹 오브 파이터즈',
             'title': '킹 오브 파이터즈 3DS — 롬셋 {count}종 | neo3ds',
-            'desc': 'KOF 94부터 2003까지 네오지오 롬셋 {count}종의 3DS 변환 지원 상태. {ok}종이 CIA로 변환됩니다. 한국판, 해적판도 포함.',
+            'desc': 'KOF 94부터 2003까지 네오지오 롬셋 {count}종의 3DS 변환 지원 상태. {ok}종이 CIA로 변환됩니다. 한국판과 해적판도 포함.',
             'h1': '킹 오브 파이터즈 3DS',
             'lede': '94부터 2003까지 매년 나온 본편과 리비전, 한국판, 해적판까지 {count}종.',
             'prose': [
@@ -65,7 +65,7 @@ SERIES = [
         'en': {
             'name': 'The King of Fighters',
             'title': 'The King of Fighters on 3DS — {count} romsets | neo3ds',
-            'desc': "Every King of Fighters romset from '94 to 2003 — {count} of them — with 3DS conversion status. {ok} convert to installable CIAs.",
+            'desc': "All {count} King of Fighters romsets from '94 to 2003, with 3DS conversion status. {ok} convert to installable CIAs; Korean releases and bootlegs included.",
             'h1': 'The King of Fighters on the 3DS',
             'lede': 'Eleven yearly entries, their revisions, the Korean releases and the bootlegs, {count} sets in the database.',
             'prose': [
@@ -125,7 +125,7 @@ SERIES = [
             'h1': 'Fatal Fury and Garou on the 3DS',
             'lede': 'The 1991 original, three sequels, three Real Bout games and Garou: Mark of the Wolves, {count} sets including revisions and bootlegs.',
             'prose': [
-                "Fatal Fury put SNK's two-plane fighting on the map in 1991, Real Bout rebuilt it in 1995, and Garou closed the line in 1999 with a new cast and a time skip.",
+                "Fatal Fury started SNK's two-plane fighting series in 1991, Real Bout rebuilt it in 1995, and Garou closed the line in 1999 with a new cast and a time skip.",
                 'The Real Bout sets carry no protection and convert as they are. SMA protection belongs to the Garou carts, garou.zip among them. neogeo.zip is needed for every set, so keep it in the batch either way.',
             ],
         },
@@ -147,12 +147,12 @@ SERIES = [
         'en': {
             'name': 'Art of Fighting',
             'title': 'Art of Fighting on 3DS — all {count} romsets | neo3ds',
-            'desc': 'All {count} Art of Fighting romsets — Ryuuko no Ken 1, 2 and 3 — with 3DS conversion status. {ok} convert to installable CIAs.',
+            'desc': 'All {count} Art of Fighting romsets (Ryuuko no Ken 1, 2 and 3), with 3DS conversion status. {ok} convert to installable CIAs.',
             'h1': 'Art of Fighting on the 3DS',
             'lede': 'Three games, and {count} sets once the Korean release and the alternate board are counted.',
             'prose': [
                 'All five sets carry no protection chip, so they convert without a decryption step. neogeo.zip is needed for every one of them. The smallest is aof.zip at 13.3 MB and the largest is aof3.zip at 37.3 MB. aof2.zip sits alongside its aof2a.zip revision, and aof3k.zip is the Korean release of the third game.',
-                'Art of Fighting arrived in 1992 with a spirit gauge and a zooming camera that Neo Geo hardware could do without faking. The third game shipped in 1996 and ended the line; its Korean release sits in the list as its own set.',
+                'Art of Fighting arrived in 1992 with a spirit gauge and a zooming camera the Neo Geo hardware handled without tricks. The third game shipped in 1996 and ended the line; its Korean release sits in the list as its own set.',
             ],
         },
     },
@@ -173,12 +173,12 @@ SERIES = [
         'en': {
             'name': 'The Last Blade',
             'title': 'The Last Blade on 3DS — both games | neo3ds',
-            'desc': 'The Last Blade and The Last Blade 2, with every revision and the Korean release — {count} romsets, converted to installable 3DS CIAs.',
+            'desc': 'The Last Blade and The Last Blade 2, with every revision and the Korean release, {count} romsets with 3DS conversion status; all of them convert to installable CIAs.',
             'h1': 'The Last Blade on the 3DS',
             'lede': 'Two games from 1997 and 1998, {count} sets in total.',
             'prose': [
                 'None of the four sets carries a protection chip. lastsold.zip, the Korean release of the first game, is in the list as its own set, so the variants are visible without guessing.',
-                'The Last Blade moved SNK weapon fighting to the Bakumatsu era, with a parry system built around deflecting rather than blocking. The sequel gave each character a second sword style; the parents are lastblad.zip and lastbld2.zip.',
+                'The Last Blade moved SNK weapon fighting to the Bakumatsu era, with a parry system built around deflecting rather than blocking. The sequel gave each character a second sword style; the parent sets are lastblad.zip and lastbld2.zip.',
             ],
         },
     },
@@ -199,7 +199,7 @@ SERIES = [
         'en': {
             'name': 'World Heroes',
             'title': 'World Heroes on 3DS — all {count} romsets | neo3ds',
-            'desc': 'World Heroes, 2, 2 Jet and Perfect from ADK — {count} romsets with 3DS conversion status. {ok} convert to installable CIAs.',
+            'desc': 'World Heroes, 2, 2 Jet and Perfect from ADK, {count} romsets with 3DS conversion status. {ok} convert to installable CIAs.',
             'h1': 'World Heroes on the 3DS',
             'lede': 'Four ADK fighters and their revisions, {count} sets.',
             'prose': [
@@ -225,7 +225,7 @@ SERIES = [
         'en': {
             'name': 'Sengoku',
             'title': "Sengoku on 3DS — the beat-'em-up trilogy | neo3ds",
-            'desc': "Sengoku, Sengoku 2 and Sengoku 3 with their revisions — {count} romsets, {ok} converting to installable 3DS CIAs.",
+            'desc': "Sengoku, Sengoku 2 and Sengoku 3 with their revisions, {count} romsets, {ok} converting to installable 3DS CIAs.",
             'h1': 'Sengoku on the 3DS',
             'lede': "Three beat-'em-up games from 1991, 1993 and 2001, {count} sets with revisions.",
             'prose': [
@@ -240,7 +240,7 @@ SERIES = [
         'ko': {
             'name': '퍼즐 보블',
             'title': '퍼즐 보블 3DS — 네오지오 롬셋 {count}종 | neo3ds',
-            'desc': '퍼즐 보블, 버블 보블 어게인, 퍼즐 드 폰까지 네오지오 롬셋 {count}종의 3DS 변환 지원 상태. 해적판은 변환 불가로 표기.',
+            'desc': '퍼즐 보블, 버블 보블 어게인, 퍼즐 드 폰까지 네오지오 롬셋 {count}종의 3DS 변환 지원 상태. 해적판도 구분해 표기.',
             'h1': '퍼즐 보블 3DS',
             'lede': '타이토의 퍼즐 게임과 같은 기판을 쓰는 퍼즐 드 폰, {count}종.',
             'prose': [
@@ -251,7 +251,7 @@ SERIES = [
         'en': {
             'name': 'Puzzle Bobble',
             'title': 'Puzzle Bobble on 3DS — Neo Geo romsets | neo3ds',
-            'desc': 'Puzzle Bobble, Bust-A-Move Again and Puzzle De Pon on the Neo Geo — {count} romsets with 3DS conversion status.',
+            'desc': 'Puzzle Bobble, Bust-A-Move Again and Puzzle De Pon on the Neo Geo, {count} romsets with 3DS conversion status; the bootleg is marked as one and still converts.',
             'h1': 'Puzzle Bobble on the 3DS',
             'lede': "Taito's bubble puzzler and the Puzzle De Pon sets Visco built on the same board, {count} romsets.",
             'prose': [
@@ -277,7 +277,7 @@ SERIES = [
         'en': {
             'name': 'Shock Troopers',
             'title': 'Shock Troopers on 3DS — both games | neo3ds',
-            'desc': 'Shock Troopers and 2nd Squad from Saurus, plus the Lansquenet bootleg — {count} romsets with 3DS conversion status.',
+            'desc': 'Shock Troopers and 2nd Squad from Saurus, plus the Lansquenet bootleg, {count} romsets with 3DS conversion status; the bootleg is marked unsupported.',
             'h1': 'Shock Troopers on the 3DS',
             'lede': 'Two run-and-gun games from Saurus, {count} sets with revisions and the bootleg.',
             'prose': [
@@ -303,7 +303,7 @@ SERIES = [
         'en': {
             'name': 'Super Sidekicks',
             'title': 'Super Sidekicks on 3DS — all four games | neo3ds',
-            'desc': 'Super Sidekicks 1 to 4, the SNK football series on the Neo Geo — {count} romsets with 3DS conversion status.',
+            'desc': 'Super Sidekicks 1 to 4, the SNK football series on the Neo Geo, {count} romsets with 3DS conversion status.',
             'h1': 'Super Sidekicks on the 3DS',
             'lede': 'Four football games from 1992 to 1996, {count} romsets.',
             'prose': [
@@ -329,7 +329,7 @@ SERIES = [
         'en': {
             'name': 'King of the Monsters',
             'title': 'King of the Monsters on 3DS — both games | neo3ds',
-            'desc': 'King of the Monsters and its 1992 sequel, with revisions — {count} romsets, {ok} converting to installable 3DS CIAs.',
+            'desc': 'King of the Monsters and its 1992 sequel, with a revision and a prototype, {count} romsets, {ok} converting to installable 3DS CIAs.',
             'h1': 'King of the Monsters on the 3DS',
             'lede': 'Two kaiju wrestling games from 1991 and 1992, {count} sets including a revision and a prototype.',
             'prose': [
