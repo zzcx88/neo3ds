@@ -1,6 +1,6 @@
 # 기여 안내
 
-neo3ds는 NeoGeo 롬셋을 3DS CIA로 바꾸는 변환기와 3DS 엔진을 함께 관리한다. 사람과 AI 에이전트가 같은 규칙을 따르며, 규칙의 정본은 [`AGENTS.md`](AGENTS.md)와 [`docs/build.md`](docs/build.md)다. 이 문서는 그 요약이므로 충돌하면 정본을 따른다.
+neo3ds는 NeoGeo 롬셋을 3DS CIA로 바꾸는 변환기와 3DS 엔진을 함께 관리한다. 사람과 AI 에이전트가 같은 규칙을 따르며 규칙의 정본은 [`AGENTS.md`](AGENTS.md)와 [`docs/build.md`](docs/build.md)다. 이 문서는 그 요약이므로 충돌하면 정본을 따른다.
 
 ## 1. 이슈 먼저
 
@@ -71,7 +71,7 @@ bash -n scripts/*.sh
 python3 -m py_compile scripts/*.py
 ```
 
-- 엔진 동작을 바꿨으면 `docs/build.md` §4 "무엇을 언제 돌리나" 기준으로 검증한다. 실기가 없으면 `bash scripts/azahar_test.sh`와 `scripts/azahar_launcher_test.ps1` 전체를 돌리고, 터치·프레임 루프·카메라·성능에 영향이 있으면 PR에 `실기 확인 필요`를 적는다. 이 스크립트는 Windows 경로(`C:\devkitPro`)가 하드코딩되어 Windows 전용이다 (`docs/build.md` §4).
+- 엔진 동작을 바꿨으면 `docs/build.md` §4 "무엇을 언제 돌리나" 기준으로 검증한다. 실기가 없으면 `bash scripts/azahar_test.sh`와 `scripts/azahar_launcher_test.ps1` 전체를 돌리고 터치·프레임 루프·카메라·성능에 영향이 있으면 PR에 `실기 확인 필요`를 적는다. 이 스크립트는 Windows 경로(`C:\devkitPro`)가 하드코딩되어 Windows 전용이다 (`docs/build.md` §4).
 - CI가 도는 검사: `.github/workflows/desktop.yml`은 3개 OS에서 C# 빌드·테스트와 no-ROM 스모크를, `.github/workflows/pages.yml`은 PR에서 `scripts/site_gate.sh`와 Worker 테스트를 돌린다.
 - 실기 확인 없이 호환성 표를 "확인"으로 바꾸지 않는다. 미확인은 "추정"으로 표기한다.
 - 롬이 있어야 도는 검증(`scripts/azahar_test.sh`, `scripts/azahar_bench.sh`)은 로컬에서만 돌린다.
@@ -98,7 +98,7 @@ python3 -m py_compile scripts/*.py
 ## 6. 커밋과 PR
 
 - PR 본문은 [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)를 채운다: 변경 요약, 관련 이슈, 실행한 검증과 결과.
-- squash merge를 쓰고, 머지 후 브랜치를 지운다.
+- squash merge를 쓰고 머지 후 브랜치를 지운다.
 - 리뷰 지적은 이슈로 등록한다. 착수 시 Assignee와 착수 코멘트, 완료 시 결과 코멘트(변경 파일·검증·후속) 후 닫는다.
 - 푸시 전에 `git status`로 롬·바이오스·바이너리·stash 잔재가 섞이지 않았는지 확인한다.
 

@@ -1,6 +1,6 @@
 # 빌드 · 테스트 · 릴리스
 
-릴리스 패키징은 OS별 러너에서 수행하고, 일상 개발·검증은 macOS/Linux/Windows에서 가능하다. 단 Azahar 테스트 스크립트(§4)는 Windows 경로(`C:\devkitPro`, Azahar)가 하드코딩되어 있어 Windows에서만 실행한다.
+릴리스 패키징은 OS별 러너에서 수행하고 일상 개발·검증은 macOS/Linux/Windows에서 가능하다. 단 Azahar 테스트 스크립트(§4)는 Windows 경로(`C:\devkitPro`, Azahar)가 하드코딩되어 있어 Windows에서만 실행한다.
 
 산출물 바이너리는 git에 커밋하지 않는다. `.gitignore` 대상: `engine/*.elf`, `converter/**/bin/`, `converter/**/obj/`, `dist/`, `out/`, `tools/`, `roms/`.
 
@@ -66,7 +66,7 @@ Neo3dsConverter.exe --launcher [저장 폴더]
 - `--pack`: CIA 대신 런처용 `.neo3ds` 파일 생성
 - `NEO3DS_CXI=1` 환경변수: CIA와 함께 Azahar용 CXI도 생성
 - `NEO3DS_DEBUG=1`: 실패 시 원문 예외와 스택 트레이스 출력 (평소에는 쉬운 말 두 문장만 낸다)
-- 실패 문구: CLI·창 모두 `FailureText`(Core)의 원인+행동 두 문장만 보여 준다. 창은 로그에 원문(`FailureText.Raw`)을 남기고, CLI는 `NEO3DS_DEBUG=1`에서만 원문을 낸다 (#328·#329)
+- 실패 문구: CLI·창 모두 `FailureText`(Core)의 원인+행동 두 문장만 보여 준다. 창은 로그에 원문(`FailureText.Raw`)을 남기고 CLI는 `NEO3DS_DEBUG=1`에서만 원문을 낸다 (#328·#329)
 
 ## 4. Azahar 테스트 (개발 루프)
 
@@ -96,7 +96,7 @@ scripts/azahar_bench.sh
 powershell -File scripts/azahar_launcher_test.ps1 -Pack <파일.neo3ds> [-Converter <변환기 폴더, 기본 dist/converter>] [-Scenarios ok,404,cam-ok,...] [-SkipBuild]
 ```
 
-`NEO3DS_RECV_TEST`로 런처를 빌드(`engine/engine_recv.elf`)한다. 이 빌드는 Azahar SD 폴더의 `3ds/neo3ds/recv_url.txt`가 있으면 카메라 대신 그 주소를 쓰고, `recv_key.txt`의 글자를 버튼으로 받으므로 창 포커스가 필요 없다. `scripts/recv_test_server.py`가 정상·오류 응답을 내고, `cam-*` 시나리오는 `scripts/recv_test_qr.py`로 만든 QR 그림을 Azahar 정지 이미지 카메라에 건다(pip으로 `qrcode`를 `out/recvtest/pydeps`에 받음). 결과는 `out/recvtest/results.txt`와 스크린샷이고, `badurl`·`b-bad`·`badpack`·`touch`는 경우마다 한 줄씩 내므로 결과 줄 수가 시나리오 수보다 많다. `touch`는 `recv_key.txt`로 좌표를 넣어 목록과 게임 화면을 조작하고, 엔진이 `recv_ui.txt`에 남긴 내용으로 판정한다. 끝나면 중단됐더라도 테스트 파일을 지우고 `launcher.txt`·`receive.log`·`qt-config.ini`와 `keys`·`states`·`saves`·`snaps` 폴더를 되돌린다. 프로세스가 강제 종료되면 복사본 `out/recvtest/settings-copy`와 게임 폴더 `games.keep`이 남고, 다음 실행이 시작할 때 이것으로 되돌린다.
+`NEO3DS_RECV_TEST`로 런처를 빌드(`engine/engine_recv.elf`)한다. 이 빌드는 Azahar SD 폴더의 `3ds/neo3ds/recv_url.txt`가 있으면 카메라 대신 그 주소를 쓰고 `recv_key.txt`의 글자를 버튼으로 받으므로 창 포커스가 필요 없다. `scripts/recv_test_server.py`가 정상·오류 응답을 내고 `cam-*` 시나리오는 `scripts/recv_test_qr.py`로 만든 QR 그림을 Azahar 정지 이미지 카메라에 건다(pip으로 `qrcode`를 `out/recvtest/pydeps`에 받음). 결과는 `out/recvtest/results.txt`와 스크린샷이고 `badurl`·`b-bad`·`badpack`·`touch`는 경우마다 한 줄씩 내므로 결과 줄 수가 시나리오 수보다 많다. `touch`는 `recv_key.txt`로 좌표를 넣어 목록과 게임 화면을 조작하고 엔진이 `recv_ui.txt`에 남긴 내용으로 판정한다. 끝나면 중단됐더라도 테스트 파일을 지우고 `launcher.txt`·`receive.log`·`qt-config.ini`와 `keys`·`states`·`saves`·`snaps` 폴더를 되돌린다. 프로세스가 강제 종료되면 복사본 `out/recvtest/settings-copy`와 게임 폴더 `games.keep`이 남고 다음 실행이 시작할 때 이것으로 되돌린다.
 
 `Y` 수신은 기본 빌드에 들어 있으므로 실기 시험은 기본 빌드를 쓴다. `NEO3DS_RECV_TEST` 빌드를 실기에 쓰지 않는다: 버튼 파일을 초당 10번 SD에서 찾고 커서를 옮길 때마다 상태 파일을 써서 프레임이 떨어진다.
 
@@ -144,14 +144,14 @@ PR 본문에는 돌린 것과 돌리지 않은 것을 함께 적는다.
 3. HOME 메뉴에서 실행, FPS·사운드·조작 확인
 4. 아래 화면 Diagnostics에서 코어 시간·메모리 확인 가능
 
-런처 수신을 고쳤으면 다음도 확인하고, 결과를 관련 이슈 코멘트에 남긴다:
+런처 수신을 고쳤으면 다음도 확인하고 결과를 관련 이슈 코멘트에 남긴다:
 
 - 카메라 인식: QR을 읽은 거리, 걸린 시간, 실패 횟수 (주소 1개와 6개)
 - SD 쓰기와 전송 속도: 화면의 KB/s, 끊김, 받은 파일의 해시
 - HOME과 슬립: 카메라 화면과 전송 중에 눌렀을 때의 안내, 복귀 뒤 재시도
 - 공간 부족: 받기 전에 거부하는지, 기존 게임이 그대로인지
 
-보내기 조건: PC와 3DS가 같은 공유기에 있어야 한다. 방화벽이 물으면 허용하고, VPN이 켜져 있으면 실제 LAN 주소를 고른다. 3DS는 2.4GHz Wi-Fi만 된다. CIA는 CIA끼리, 팩은 팩끼리 2~6개 만들었으면 [3DS로 보내기]에서 골라 QR 하나로 보낸다. CIA와 팩은 한 배치에 섞을 수 없다.
+보내기 조건: PC와 3DS가 같은 공유기에 있어야 한다. 방화벽이 물으면 허용하고 VPN이 켜져 있으면 실제 LAN 주소를 고른다. 3DS는 2.4GHz Wi-Fi만 된다. CIA는 CIA끼리, 팩은 팩끼리 2~6개 만들었으면 [3DS로 보내기]에서 골라 QR 하나로 보낸다. CIA와 팩은 한 배치에 섞을 수 없다.
 
 ## 6. 게임 DB 갱신
 
@@ -184,7 +184,7 @@ py scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json
 
 배포물 (`site/`, 전부 정적):
 
-**영어가 기본**(루트), 한국어는 `/ko/` (#141). 저작 원본은 한국어 `site/ko/*.html` + 게임 DB이고,
+**영어가 기본**(루트), 한국어는 `/ko/` (#141). 저작 원본은 한국어 `site/ko/*.html` + 게임 DB이고
 루트 7페이지는 생성물이다.
 
 - `index.html` — 소개 및 오프라인 변환기 3종 다운로드 (EN, 생성물). `ko/index.html` — 한국어 원본
@@ -197,7 +197,7 @@ py scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json
 - `manual.html` — 3DS 사용 안내: 런처·조작·아래 화면·키 설정·세이브 경로 (EN, 생성물).
   `ko/manual.html` — 한국어 원본. 조작 표는 README와 같아야 하고 `site_gate.sh`가 대조한다 (#162)
 - `changelog.html` — 패치노트: 두 탭 (EN·KO 둘 다 생성물, CSS 전용 탭이라 JS 없음).
-  **오프라인 변환기·런처·엔진 릴리스 타임라인**이 기본 탭이고 출처는 `site/releases.json`, **웹 변환기 업데이트** 탭은 `site/web-updates.json`(날짜별 KO/EN 한 줄 요약 + 변경 목록, 최신순)이다. 웹 탭은 버전이 없으므로 버전 자리에 날짜당 한 줄 요약을 쓰고 타임라인 모양은 같다 (#389). 두 탭 모두 항목은 볼드 제목 한 줄 + 그 아래 점 목록이고, 점 하나가 문장 하나다 (#398).
+  **오프라인 변환기·런처·엔진 릴리스 타임라인**이 기본 탭이고 출처는 `site/releases.json`, **웹 변환기 업데이트** 탭은 `site/web-updates.json`(날짜별 KO/EN 한 줄 요약 + 변경 목록, 최신순)이다. 웹 탭은 버전이 없으므로 버전 자리에 날짜당 한 줄 요약을 쓰고 타임라인 모양은 같다 (#389). 두 탭 모두 항목은 볼드 제목 한 줄 + 그 아래 점 목록이고 점 하나가 문장 하나다 (#398).
   웹 변환기에서 사용자가 체감하는 변경은 그 변경을 넣는 커밋에서 웹 업데이트 항목 하나를 함께 추가한다 — 웹 전용 변경은 `<Version>`을 올리지 않는다.
   릴리스마다 `site/releases.json` 항목 하나를 추가하고 `python3 scripts/gen_site_changelog.py`를 돌린다. 최상단 버전이 `<Version>`과 다르면 게이트 실패 (#166)
 - `series/<slug>.html` — 시리즈별 롬셋 랜딩 페이지 12종 (EN·KO 둘 다 생성물, #186). `ko/series/<slug>.html` — 한국어판.
@@ -207,7 +207,7 @@ py scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json
   카드 아트를 다시 만들면 `og:image` URL의 `?v=N`을 올린다 — 스크래퍼가 URL로 캐시하므로 그대로면 옛 그림이 계속 보인다 (#213)
 - `vendor/` — WASM 3종 + `engine.elf` + `neogeo_games.json` (CI가 빌드·스테이징, git 제외)
 
-`index.html`·`convert.html`·`download.html`·`compat.html`·`manual.html`·`changelog.html`은 Umami Cloud 트래커(`data-domains="zzcx88.github.io"`)를 싣고,
+`index.html`·`convert.html`·`download.html`·`compat.html`·`manual.html`·`changelog.html`은 Umami Cloud 트래커(`data-domains="zzcx88.github.io"`)를 싣고
 변환 페이지는 `convert_start`(모드, 배치면 `batch:3-5`처럼 규모 접미), `convert_done`(게임),
 `convert_fail`(게임, `load/bios`처럼 단계/사유 — romfs 실패는 `romfs/oom`·`romfs/wasm`·
 `romfs/game-db`로 분해), `convert_save`(다운로드 클릭의 출력 모드),
@@ -262,7 +262,7 @@ WIDTH=320 node scripts/test_intro_device_render.mjs
 BROWSER=chromium WIDTH=1440 node scripts/test_intro_device_render.mjs
 ```
 
-검사는 임시 로컬 서버를 직접 열고 종료하며, 기본 브라우저는 데스크톱 WebKit이다.
+검사는 임시 로컬 서버를 직접 열고 종료하며 기본 브라우저는 데스크톱 WebKit이다.
 한·영 소개 페이지에서 회전 각도별 하단 화면과 십자키·L/R·ABXY의 실제 그리기를 확인한다.
 L/R이 상판·힌지 뒤에 놓이는 극단 각도는 이웃 부품의 가림을 분리해, 자기 본체 배경에
 가려지는 문제와 구분해서 검사한다. 사이트의 상판·힌지나 회전 범위는 바꾸지 않는다.
@@ -272,7 +272,7 @@ L/R이 상판·힌지 뒤에 놓이는 극단 각도는 이웃 부품의 가림�
 
 검색 노출 기준선은 `python3 scripts/seo_baseline.py`로 배포 전후를 같은 형식으로 남긴다 (#377).
 네 랜딩 URL(`/`, `/ko/`, `/convert.html`, `/ko/convert.html`)의 HTTP 상태와 title·description·
-canonical·hreflang·JSON-LD, `sitemap.xml` 포함 여부를 JSON으로 출력하고, 하나라도 어긋나면
+canonical·hreflang·JSON-LD, `sitemap.xml` 포함 여부를 JSON으로 출력하고 하나라도 어긋나면
 종료 코드 1이다. 네트워크가 필요하므로 `site_gate.sh`에는 넣지 않는다. Search Console·Umami
 값은 계정이 필요하므로 `docs/SEO-BASELINE.md`에 사람이 적는다.
 
@@ -312,7 +312,7 @@ Linux·macOS 도구는 CI가 `scripts/build_unix_tools.sh`로 소스에서 빌�
 
 릴리스 롤백: 깨진 Release는 GitHub에서 삭제 후 `<Version>`을 올린 새 태그로 다시 낸다. 기존 태그를 덮어쓰지 않는다.
 
-Desktop CI (`.github/workflows/desktop.yml`): `converter/**` 변경 시 3 OS 빌드 + Headless 테스트 + Core 테스트(도구 실행 권한) + no-ROM 스모크가 자동 실행된다. Windows는 WinForms 빌드와 테스트를 더하고, 모든 OS에서 SkiaSharp 4.153.1 통일을 검사한다.
+Desktop CI (`.github/workflows/desktop.yml`): `converter/**` 변경 시 3 OS 빌드 + Headless 테스트 + Core 테스트(도구 실행 권한) + no-ROM 스모크가 자동 실행된다. Windows는 WinForms 빌드와 테스트를 더하고 모든 OS에서 SkiaSharp 4.153.1 통일을 검사한다.
 
 수동 실행: Actions → Release → Run workflow (드라이런, Release 미생성. 3종 산출물은 Artifacts로 받음).
 로컬 패키징: `pwsh scripts/package_release.ps1 -Runtimes win-x64 -WithLauncher`
@@ -320,8 +320,8 @@ Desktop CI (`.github/workflows/desktop.yml`): `converter/**` 변경 시 3 OS 빌
 
 ### 7.3 익명 제보 Worker (Cloudflare)
 
-소개 페이지의 문제 신고 폼은 정적 페이지에서 Cloudflare Worker(`worker/`)로 POST하고, Worker가 이 저장소에
-`needs-triage` 라벨 이슈를 만든다 (#188). 제보자는 계정이 필요 없고, zip 파일명·롬 데이터는 전송되지 않는다.
+소개 페이지의 문제 신고 폼은 정적 페이지에서 Cloudflare Worker(`worker/`)로 POST하고 Worker가 이 저장소에
+`needs-triage` 라벨 이슈를 만든다 (#188). 제보자는 계정이 필요 없고 zip 파일명·롬 데이터는 전송되지 않는다.
 BIOS는 파일 대신 구성 프로필(존재·읽기 실패 여부, AES/MVS 칩 이름·지역, sfix/lo 일치·불일치, mismatch 슬롯, unknown 엔트리 수, UniBIOS 감지)만 보낸다 (#202·#203).
 프라이버시 고지는 §7.1의 `privacy.html`이 담당한다 (#192).
 이슈 제목 접두사·유형·본문 라벨은 페이지 언어와 무관하게 영문이다 (#231). 신고자가 입력한 증상·게임 이름·CFW는 번역하지 않고 원문 그대로 싣는다.
@@ -339,7 +339,7 @@ BIOS는 파일 대신 구성 프로필(존재·읽기 실패 여부, AES/MVS 칩
 7. Pages 배포 후 소개 페이지에서 제보 1건 전송 → 이슈 생성 확인
 
 운영 토큰 만료: **2027-01-28**. 만료 2주 전(2027-01-14)에 새 토큰을 발급해
-`npx wrangler secret put GITHUB_TOKEN`으로 교체하고, 라이브 제보 1건 확인 후 이전 토큰을 Revoke한다.
+`npx wrangler secret put GITHUB_TOKEN`으로 교체하고 라이브 제보 1건 확인 후 이전 토큰을 Revoke한다.
 
 endpoint가 비어 있으면 폼은 "지금은 제보를 받을 수 없습니다"만 표시하고 아무것도 보내지 않는다.
 
@@ -354,4 +354,4 @@ curl -X POST http://127.0.0.1:8787/ -H 'Origin: http://localhost:8788' \
 ```
 
 `wrangler dev`에 실제 `GITHUB_TOKEN`을 넣으면 로컬에서 진짜 이슈가 만들어진다 —
-검증 후에는 스팸 이슈를 닫고, 테스트용 토큰은 쓰지 않는다.
+검증 후에는 스팸 이슈를 닫고 테스트용 토큰은 쓰지 않는다.
