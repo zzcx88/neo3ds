@@ -185,7 +185,7 @@ function logGameDone(row, name, mb, secs) {
 function logSystemOverride(row, system) {
   if (!system?.requested) return;
   logEvent(gameTag(row), t(
-    `⚠ 시스템 ${system.requested}을 골랐지만 neogeo.zip에 ${system.requested} 바이오스가 없습니다 (${system.missing.join(' / ')}). ${system.built}로 변환했습니다.`,
+    `⚠ 시스템에서 ${system.requested}를 골랐지만 neogeo.zip에 ${system.requested} 바이오스가 없습니다 (${system.missing.join(' / ')}). ${system.built}로 변환했습니다.`,
     `⚠ System ${system.requested} was picked, but neogeo.zip has no ${system.requested} BIOS (${system.missing.join(' / ')}). Built for ${system.built}.`), 'warn');
 }
 
