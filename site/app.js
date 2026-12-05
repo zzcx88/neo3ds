@@ -350,8 +350,8 @@ offerOtherLocale();
 const DB = window.NEO3DS_DB || { counts: { total: 0, ok: 0, no: 0, verified: 0 }, games: [] };
 const bySet = new Map(DB.games.map((r) => [r[0], r]));
 const CHAIN = {
-  '': ['보호칩 없음', 'no protection'],
-  'patch': ['보호칩 없음, 검사 패치', 'no protection, check patched'],
+  '': ['보호 칩 없음', 'no protection'],
+  'patch': ['보호 칩 없음, 검사 패치', 'no protection, check patched'],
   'cmc42': ['CMC42 해독', 'CMC42 decrypted'],
   'cmc50': ['CMC50 해독', 'CMC50 decrypted'],
   'sma+cmc42': ['SMA + CMC42 해독', 'SMA + CMC42 decrypted'],
