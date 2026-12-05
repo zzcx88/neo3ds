@@ -5,7 +5,7 @@
       {
         "t": {
           "ko": "시스템 선택이 무시될 때 안내",
-          "en": "System pick could not be honoured"
+          "en": "System pick could not be honored"
         },
         "d": {
           "ko": "neogeo.zip에 고른 바이오스가 없으면 변환 전에 선택 영역에서 안내\n변환 로그에도 빠진 칩 이름과 함께 경고 표시 (#417 #418)",
@@ -240,7 +240,7 @@
         },
         "d": {
           "ko": "드롭 영역 위 '변환 전 확인' 상자 추가\nneogeo.zip(바이오스)이 모든 변환에 필요, 여러 게임 동시 업로드 가능, MAME 롬셋 zip만 변환됨을 안내\n배치 변환 실패 시 이유를 최대 3개까지 요약 (#173)",
-          "en": "\"Before you convert\" box above the drop area\nSays neogeo.zip (the BIOS) is required for every conversion, that several games can be dropped at once, and that only MAME romset zips convert\nA failed batch summarises up to three reasons (#173)"
+          "en": "\"Before you convert\" box above the drop area\nSays neogeo.zip (the BIOS) is required for every conversion, that several games can be dropped at once, and that only MAME romset zips convert\nA failed batch summarizes up to three reasons (#173)"
         }
       },
       {
@@ -328,7 +328,7 @@
         },
         "d": {
           "ko": "병렬 워커에서 의미 없던 단계별 진행 값 제거\n게임 목록 스크롤 상한을 3줄로 축소\n전체 다운로드 버튼을 변환하기 아래로 이동\n취소 버튼을 회색 톤으로 (#134 #139 #147 #150)",
-          "en": "Per-stage progress values removed from the parallel workers\nGame list capped at three visible rows\nDownload-all moved below the Convert button\nCancel took on a neutral grey tone (#134 #139 #147 #150)"
+          "en": "Per-stage progress values removed from the parallel workers\nGame list capped at three visible rows\nDownload-all moved below the Convert button\nCancel took on a neutral gray tone (#134 #139 #147 #150)"
         }
       }
     ],
