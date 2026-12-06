@@ -17,7 +17,7 @@ const EN = {
   'cta.download': 'Convert now',
   'hero.h1': 'Convert Neo Geo romsets to 3DS files',
   'hero.tag': 'The arcade you remember, now on your 3DS',
-  'hero.lede2': 'Convert in your browser or use the PC converter.',
+  'hero.lede2': 'Convert right in your browser.',
   'hero.lede3': 'Install the launcher to pick games from a list.',
   'hero.st1': 'romsets convert', 'hero.st2': 'played on hardware', 'hero.st3': 'in tested games',
   'hero.notes': 'Release notes',

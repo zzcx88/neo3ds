@@ -60,15 +60,15 @@ ul,ol,dl{margin:0;padding:0;list-style:none}
 
 /* ── 상단 바 ─────────────────────────────────────────────────────────── */
 .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;
-  padding:9px 18px;background:#101014;border-bottom:1px solid var(--line)}
+  padding:9px 18px;background:var(--ink-2);border-bottom:1px solid var(--line)}
 .bar-nav{display:flex;gap:16px;font-family:var(--pixel-sm);font-size:11px}
 .bar-nav a{color:var(--dim);text-decoration:none}
 .bar-nav a:hover{color:var(--gold)}
 .bar-end{margin-left:auto;display:flex;align-items:center;gap:12px}
 .bar-end .btn{white-space:nowrap}
 .brand{text-decoration:none}
-.brand-plate{display:inline-block;font-family:var(--pixel);font-weight:700;font-size:14px;color:var(--gold);
-  background:#A8111C;border:1px solid var(--gold);border-radius:4px;padding:4px 8px 4px;letter-spacing:.5px}
+.brand-plate{display:inline-block;font-family:var(--pixel);font-weight:700;font-size:14px;color:var(--paper);
+  background:var(--marquee);border:1px solid var(--gold);border-radius:4px;padding:4px 8px 4px;letter-spacing:.5px}
 .lang{display:flex;flex:none;border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .lang a{font:400 11px/1 var(--pixel-sm);background:transparent;color:var(--dim);border:0;padding:7px 9px;text-decoration:none}
 .lang a:hover{color:var(--gold)}
@@ -207,13 +207,13 @@ section[id]{scroll-margin-top:64px}
 /* ── 출력 선택 (게임 CIA / 런처) ─────────────────────────────────────── */
 .outputs-h{font-size:19px;font-family:var(--text);font-weight:600;margin:44px 0 14px}
 .outputs{display:grid;gap:18px;margin-top:18px}
-.out-alt{display:flex;align-items:center;justify-content:space-between;gap:18px;
+.out-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;
   padding:16px 20px;border:1px solid var(--line);border-radius:4px;background:var(--panel-2)}
 .out-alt h3{font-size:18px;font-family:var(--text);font-weight:600;margin:0 0 4px}
 .out-alt p{margin:0;font-size:15px;color:#C9C9D2}
 .out-alt .btn{flex:none}
 .out-alt-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
-@media (max-width:760px){.out-alt{flex-wrap:wrap}.out-alt-links{justify-content:flex-start}}
+@media (max-width:760px){.out-alt-links{justify-content:flex-start}}
 .out-card{border:1px solid var(--line);border-radius:4px;padding:20px;background:var(--panel-2)}
 .out-card h3{font-size:18px;font-family:var(--text);font-weight:600;margin:0 0 8px}
 .out-card p{font-size:15px;color:#C9C9D2}
@@ -247,7 +247,7 @@ section[id]{scroll-margin-top:64px}
 
 /* ── 변환기 ──────────────────────────────────────────────────────────── */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px}
-.chip{font:400 11px/1 var(--pixel-sm);padding:9px 11px;background:var(--panel);color:#9C9CA6;
+.chip{font:400 11px/1 var(--pixel-sm);padding:9px 11px;background:var(--panel);color:var(--paper);
   border:1px solid var(--line);border-radius:4px;cursor:pointer}
 .chip:hover{border-color:var(--gold);color:var(--paper)}
 .chip[aria-pressed="true"]{background:var(--marquee);border-color:var(--marquee);color:#fff}
@@ -560,7 +560,7 @@ kbd{display:inline-block;font:400 11px/1 var(--pixel-sm);color:var(--paper);back
 .tab-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .tab-row{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;border-bottom:1px solid var(--line)}
 .tab{font:400 12px/1 var(--pixel-sm);color:var(--dim);padding:11px 14px;cursor:pointer;
-  border:1px solid transparent;border-bottom:2px solid transparent;border-radius:4px 3px 0 0}
+  border:1px solid transparent;border-bottom:2px solid transparent;border-radius:4px 4px 0 0}
 .tab:hover{color:var(--paper)}
 #tab-releases:checked ~ .tab-row label[for="tab-releases"],
 #tab-web:checked ~ .tab-row label[for="tab-web"]{color:var(--gold);border-bottom-color:var(--gold)}
