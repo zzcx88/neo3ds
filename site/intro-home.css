@@ -52,3 +52,6 @@
 .page-home #deviceDemo { position: relative; visibility: hidden; }
 .page-home #deviceLoading { visibility: visible; position: absolute; top: 40%; left: 0; right: 0; text-align: center; }
 .page-home .games-all { margin: 8px 0 20px; }
+
+.page-home .sec-about { background: var(--ink); border-bottom: 1px solid var(--line); padding-block: 40px; }
+.page-home .sec-about .about { margin: 0; max-width: var(--prose); font-size: 15px; line-height: 1.7; color: #C9C9D2; }

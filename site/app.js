@@ -28,7 +28,7 @@ const EN = {
   'hero.linksLabel': 'Shortcuts',
   'hero.linkConvert': 'Web converter', 'hero.linkCompat': 'Full compatibility list',
   'hero.linkSeries': 'Series pages', 'hero.linkManual': '3DS manual',
-  'cta.web': 'Convert online', 'cta.pc': 'Convert on PC', 'cta.launcher': 'Download launcher',
+  'cta.web': 'Convert online', 'cta.launcher': 'Download launcher',
   'cta.dlWin': 'Get it for Windows x64',
   'cta.dlLin': 'Get it for Linux x64', 'cta.dlMac': 'Get it for macOS (Apple Silicon)',
   'steps.h2': 'Make it, then install it',
@@ -41,6 +41,7 @@ const EN = {
   'steps.s3d': 'Install the CIA with FBI. The launcher file goes on the SD card. The download page walks through both.',
   'out.ciaH': 'Game CIA', 'out.ciaP': 'One file per game. Its own icon on the HOME menu.',
   'ways.h3': 'A CIA per game, or one launcher',
+  'out.pcH': 'PC converter', 'out.pcP': 'Convert on your PC instead of the browser. It builds game CIAs and launcher files.',
   'out.ciaCta': 'Build a game CIA',
   'prep.h3': 'What to have ready',
   'prep.1b': 'A 3DS', 'prep.1d': 'Old 3DS / 2DS / New 3DS / New 2DS XL, with Luma3DS and FBI already installed.',
@@ -388,19 +389,6 @@ const sorted = (rows) => {
   else r.sort((a, b) => (a[6] !== 1) - (b[6] !== 1) || a[1].localeCompare(b[1]));
   return r;
 };
-
-const pcDownload = $('.pc-download');
-if (pcDownload) {
-  document.addEventListener('click', (event) => {
-    if (pcDownload.open && !pcDownload.contains(event.target)) pcDownload.open = false;
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && pcDownload.open) {
-      pcDownload.open = false;
-      $('summary', pcDownload).focus();
-    }
-  });
-}
 
 const narrow = matchMedia('(max-width: 1080px)');
 const exDetailCol = $('.ex-detail-col');
