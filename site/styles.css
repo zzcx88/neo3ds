@@ -60,7 +60,7 @@ ul,ol,dl{margin:0;padding:0;list-style:none}
 
 /* ── 상단 바 ─────────────────────────────────────────────────────────── */
 .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;
-  padding:9px 18px;background:rgba(16,16,20,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+  padding:9px 18px;background:#101014;border-bottom:1px solid var(--line)}
 .bar-nav{display:flex;gap:16px;font-family:var(--pixel-sm);font-size:11px}
 .bar-nav a{color:var(--dim);text-decoration:none}
 .bar-nav a:hover{color:var(--gold)}
@@ -142,16 +142,6 @@ ul,ol,dl{margin:0;padding:0;list-style:none}
   box-shadow:0 0 0 calc(1*var(--u)) #050508,0 0 0 calc(2*var(--u)) #3A3A44}
 .screen-top{width:100%;height:100%}
 .screen-bottom{width:100%;height:100%}
-.screen-stack{position:relative}
-.screen-stack .hero-ph{position:absolute;inset:0;opacity:0;animation:heroRot 25s infinite}
-.screen-stack .hero-ph:first-child{position:relative;animation-delay:0s}
-.screen-stack.paused .hero-ph{animation-play-state:paused}
-.screen-stack .hero-ph:nth-child(2){animation-delay:-20s}
-.screen-stack .hero-ph:nth-child(3){animation-delay:-15s}
-.screen-stack .hero-ph:nth-child(4){animation-delay:-10s}
-.screen-stack .hero-ph:nth-child(5){animation-delay:-5s}
-/* 25s ÷ 5 photos = 5s slots; each photo fully visible 1–5s of its slot, fading in/out 1s. */
-@keyframes heroRot{0%{opacity:0}4%,20%{opacity:1}24%,100%{opacity:0}}
 .hinge{height:calc(16*var(--u));position:relative;background:linear-gradient(#1A1A20,#23232B 70%,#2A2A33)}
 .hinge::after{content:"";position:absolute;left:0;right:0;top:calc(8*var(--u));height:1px;background:#3A3A44;opacity:.55}
 .hinge span{position:absolute;top:calc(-9*var(--u));width:calc(180*var(--u));height:calc(14*var(--u));
@@ -449,8 +439,6 @@ section[id]{scroll-margin-top:64px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
-  .screen-stack .hero-ph{animation:none}
-  .screen-stack .hero-ph:first-child{opacity:1}
 }
 /* 430px 이하: brand + lang + Convert + 두 링크만 넣는다. 첫 링크(설치/Setup)를 숨긴다. */
 @media (max-width:430px){
@@ -591,7 +579,7 @@ kbd{display:inline-block;font:400 11px/1 var(--pixel-sm);color:var(--paper);back
 /* ── 반대 언어판 힌트 (#130): 흐름 밖 고정이라 CLS 없음 ───────────────── */
 .lang-note{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:12px;
   max-width:calc(100vw - 32px);background:var(--panel);border:1px solid var(--gold);border-radius:4px;
-  padding:10px 12px;font-size:13px;line-height:1.5;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+  padding:10px 12px;font-size:13px;line-height:1.5}
 .lang-note p{margin:0;color:var(--paper)}
 .lang-note a{color:var(--gold);white-space:nowrap}
 .lang-note button{background:transparent;border:0;color:var(--dim);font:400 18px/1 var(--text);
