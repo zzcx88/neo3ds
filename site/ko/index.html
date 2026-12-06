@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>네오지오 3DS 에뮬레이터와 변환기 | neo3ds</title>
-<meta name="description" content="네오지오(MAME) 롬셋 zip을 3DS 설치 파일(CIA)이나 런처용 파일로 바꾸는 변환기와 에뮬레이터 엔진. 확인한 게임은 구형 3DS에서도 60fps, 게임마다 HOME 메뉴 아이콘 하나. 롬셋 282종 중 242종 변환 지원.">
+<meta name="description" content="네오지오(MAME) 롬셋 zip을 3DS 설치 파일(CIA)이나 런처용 파일로 바꾸는 변환기와 에뮬레이터 엔진. 확인한 게임은 구형 3DS에서도 60 fps, 게임마다 HOME 메뉴 아이콘 하나. 롬셋 282종 중 242종 변환 지원.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#16161C">
 <!-- 익명 제보 엔드포인트 (#188). 배포 후 worker URL을 넣는다: docs/build.md §7.3 -->
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="neo3ds">
 <meta property="og:title" content="네오지오 3DS 에뮬레이터와 변환기 | neo3ds">
-<meta property="og:description" content="MAME 롬셋 zip → 3DS 설치 파일(CIA)이나 런처용 파일. 확인한 게임은 구형 3DS에서 60fps로 도는 네오지오 에뮬레이터와 설치 없는 웹 변환기.">
+<meta property="og:description" content="MAME 롬셋 zip → 3DS 설치 파일(CIA)이나 런처용 파일. 확인한 게임은 구형 3DS에서 60 fps로 도는 네오지오 에뮬레이터와 설치 없는 웹 변환기.">
 <meta property="og:url" content="https://zzcx88.github.io/neo3ds/ko/">
 <meta property="og:image" content="https://zzcx88.github.io/neo3ds/media/og-ko.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="네오지오 3DS 에뮬레이터와 변환기 | neo3ds">
-<meta name="twitter:description" content="MAME 롬셋 zip → 3DS 설치 파일(CIA). 확인한 게임은 구형 3DS에서 60fps.">
+<meta name="twitter:description" content="MAME 롬셋 zip → 3DS 설치 파일(CIA). 확인한 게임은 구형 3DS에서 60 fps.">
 <meta name="twitter:image" content="https://zzcx88.github.io/neo3ds/media/og-ko.png?v=2">
 <script type="application/ld+json">
 {
@@ -78,8 +78,9 @@
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1 data-i18n="hero.h1">그 시절 오락실, <br>이제 당신의 3DS에서</h1>
-      <p class="lede hero-lede"><span data-i18n="hero.lede1">네오지오 롬셋을 3DS에서 실행할 수 있는 파일로 바꿉니다.</span> <span data-i18n="hero.lede2">브라우저에서 바로 변환하거나, PC용 변환기를 사용할 수 있습니다.</span> <span data-i18n="hero.lede3">전용 런처를 설치하면 게임을 목록에서 골라 실행할 수 있습니다.</span></p>
+      <h1 data-i18n="hero.h1">네오지오 롬셋을 3DS 파일로 변환</h1>
+      <p class="lede hero-tagline" data-i18n="hero.tag">그 시절 오락실, 이제 당신의 3DS에서</p>
+      <p class="lede hero-lede"><span data-i18n="hero.lede2">브라우저에서 바로 변환하거나, PC용 변환기를 사용할 수 있습니다.</span> <span data-i18n="hero.lede3">전용 런처를 설치하면 게임을 목록에서 골라 실행할 수 있습니다.</span></p>
       <div class="cta-row">
         <a class="btn btn-primary btn-lg" href="convert.html" data-i18n="cta.web">웹으로 변환</a>
         <a class="btn btn-ghost btn-lg" href="download.html" data-i18n="cta.launcher">런처 다운로드</a>
@@ -223,7 +224,7 @@
     <a class="hero-stats" href="#games">
       <span class="stat"><b>242 / 282</b><span data-i18n="hero.st1">롬셋 변환 가능</span></span>
       <span class="stat"><b>26</b><span data-i18n="hero.st2">실기 확인</span></span>
-      <span class="stat"><b>60fps</b><span data-i18n="hero.st3">확인한 게임</span></span>
+      <span class="stat"><b>60 fps</b><span data-i18n="hero.st3">확인한 게임</span></span>
     </a>
     <p class="tiny"><a class="hero-notes" href="changelog.html" data-i18n="hero.notes">릴리즈 노트</a></p>
   </div>
@@ -261,7 +262,7 @@
 
     <div class="outputs">
       <div class="out-card out-card-launch">
-        <p class="kicker" data-i18n="launch.kicker">여러 개를 모을 거라면</p>
+        <p class="kicker" data-i18n="launch.kicker">여러 게임 모음용</p>
         <h3 data-i18n="launch.h2">런처 앱 하나로 전부</h3>
         <p data-i18n="launch.lede">게임마다 CIA를 깔지 않아도 됩니다. 런처 하나만 설치하면 SD 카드에 넣은 게임 파일이 목록으로 뜨고, 거기서 고르면 HOME 메뉴 아이콘은 하나만 생깁니다.</p>
         <div class="out-launch-body">
@@ -393,7 +394,7 @@
         <p data-i18n="faq.a1">제공하지 않습니다. 갖고 있는 게임의 롬셋이 필요하고 만든 CIA에는 롬이 들어 있으니 배포하면 안 됩니다.</p>
       </details>
       <details>
-        <summary data-i18n="faq.q2">구형 3DS에서도 60fps인가요?</summary>
+        <summary data-i18n="faq.q2">구형 3DS에서도 60 fps인가요?</summary>
         <p data-i18n="faq.a2">실기에서 풀 스피드로 확인한 게임은 KOF '95부터 '99까지, 2000, 2002, 메탈슬러그 1, X, 3, 5, 네오 터프 마스터즈, 네오 드리프트 아웃, SVC Chaos, 사무라이 쇼다운 5 스페셜입니다. 메탈슬러그 2, X, 3은 원래 기판에서도 느려지던 장면에서 똑같이 느려집니다. 소닉윙즈 3는 플레이할 수 있는 수준입니다.</p>
         <p class="perf"><b data-i18n="speed.meas">실측 기준</b> <span data-i18n="speed.line">KOF '98은 64.0MB에서 20.3MB로. 한 프레임 16.7ms, 59.8fps.</span> <a href="https://github.com/zzcx88/neo3ds/blob/main/docs/TECHNICAL.ko.md" data-i18n-attr="href:speed.docHref" data-i18n="speed.doc">기술 문서</a></p>
       </details>

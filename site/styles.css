@@ -111,7 +111,7 @@ ul,ol,dl{margin:0;padding:0;list-style:none}
 }
 @media (min-width:1081px){
   .hero-grid > .hero-copy h1{font-size:48px}
-  .hero-grid > .hero-copy .hero-lede{font-size:19px}
+  .hero-grid > .hero-copy .hero-lede,.hero-grid > .hero-copy .hero-tagline{font-size:19px}
   .hero-grid > .hero-stats .stat b{font-size:22px}
 }
 .kicker{font-family:var(--pixel-sm);font-size:11px;color:var(--gold);margin:0 0 14px}
