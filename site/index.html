@@ -79,35 +79,24 @@
 </header>
 
 <main id="main">
-<noscript><p style="padding:12px 24px">This page needs JavaScript. The game list and the launcher demo will not run.</p></noscript>
+<noscript><p class="noscript-note">This page needs JavaScript. The game list and the launcher demo will not run.</p></noscript>
 
 
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1>The arcade you remember, <br>now on your 3DS</h1>
-      <p class="lede hero-lede"><span>Turn Neo Geo romsets into files that run on your 3DS.</span> <span>Convert in your browser or use the PC converter.</span> <span>Install the launcher to pick games from a list.</span></p>
+      <h1>Convert Neo Geo romsets to 3DS files</h1>
+      <p class="lede hero-tagline">The arcade you remember, now on your 3DS</p>
+      <p class="lede hero-lede"><span>Convert right in your browser.</span> <span>Install the launcher to pick games from a list.</span></p>
       <div class="cta-row">
         <a class="btn btn-primary btn-lg" href="convert.html">Convert online</a>
-        <details class="pc-download">
-          <summary class="btn btn-ghost btn-lg">Convert on PC</summary>
-          <div class="pc-download-panel">
-            <a href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter.zip">Get it for Windows x64</a>
-            <a href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter-linux-x64.zip">Get it for Linux x64</a>
-            <a href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter-osx-arm64.zip">Get it for macOS (Apple Silicon)</a>
-            <p class="tiny">macOS builds are Apple Silicon only. On an Intel Mac, use the browser converter.</p>
-          </div>
-        </details>
         <a class="btn btn-ghost btn-lg" href="download.html">Download launcher</a>
-      </div>
-      <div class="hero-product">
-        <p>Neo Geo is SNK's arcade board (MVS) and its home console (AES). neo3ds is a converter that turns those romsets into files a 3DS can install, plus an engine that runs the games on the 3DS.</p>
       </div>
     </div>
 
 
-    <figure class="device-col" id="deviceDemo" lang="en" aria-busy="true" style="position:relative;visibility:hidden">
-      <p id="deviceLoading" role="status" style="visibility:visible;position:absolute;top:40%;left:0;right:0;text-align:center">3DS demo loading or unavailable. JavaScript is required.</p>
+    <figure class="device-col" id="deviceDemo" lang="en" aria-busy="true">
+      <p id="deviceLoading" role="status">3DS demo loading or unavailable. JavaScript is required.</p>
       <div class="device-stage" id="deviceStage" inert aria-hidden="true">
       <span class="device-shadow" aria-hidden="true"></span>
       <div class="device" id="introDevice">
@@ -242,9 +231,15 @@
     <a class="hero-stats" href="#games">
       <span class="stat"><b>242 / 282</b><span>romsets convert</span></span>
       <span class="stat"><b>26</b><span>played on hardware</span></span>
-      <span class="stat"><b>60fps</b><span>in tested games</span></span>
+      <span class="stat"><b>60 fps</b><span>in tested games</span></span>
     </a>
     <p class="tiny"><a class="hero-notes" href="changelog.html">Changelog</a></p>
+  </div>
+</section>
+
+<section class="sec-about" id="about">
+  <div class="wrap">
+    <p class="about">Neo Geo is SNK's arcade board (MVS) and its home console (AES). neo3ds is a converter that turns those romsets into files a 3DS can install, plus an engine that runs the games on the 3DS.</p>
   </div>
 </section>
 
@@ -274,7 +269,7 @@
 
     <div class="outputs">
       <div class="out-card out-card-launch">
-        <p class="kicker">If you're collecting a few</p>
+        <p class="kicker">For a bigger collection</p>
         <h3>One launcher for all of them</h3>
         <p>Instead of installing a CIA per game, install the launcher once. The game files you put on the SD card show up as a list, and you pick from there. Only one HOME menu icon.</p>
         <div class="out-launch-body">
@@ -300,6 +295,18 @@
         </div>
         <a class="btn btn-ghost" href="convert.html?mode=cia">Build a game CIA</a>
       </div>
+      <div class="out-alt">
+        <div>
+          <h3>PC converter</h3>
+          <p>Convert on your PC instead of the browser. It builds game CIAs and launcher files.</p>
+          <p class="tiny">macOS builds are Apple Silicon only. On an Intel Mac, use the browser converter.</p>
+        </div>
+        <div class="out-alt-links">
+          <a class="btn btn-ghost" href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter.zip">Get it for Windows x64</a>
+          <a class="btn btn-ghost" href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter-linux-x64.zip">Get it for Linux x64</a>
+          <a class="btn btn-ghost" href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter-osx-arm64.zip">Get it for macOS (Apple Silicon)</a>
+        </div>
+      </div>
     </div>
 
     <div class="prep">
@@ -319,7 +326,7 @@
   <div class="wrap">
     <h2>Game compatibility</h2>
     <p class="lede narrow">It recognizes 282 romsets and converts 242 of them. 26 have been played on an Old 3DS.</p>
-    <p class="tiny" style="margin:8px 0 18px"><a href="compat.html">See all 282 romsets</a></p>
+    <p class="tiny games-all"><a href="compat.html">See all 282 romsets</a></p>
 
 
     <h3 class="series-h">Find it by series</h3>

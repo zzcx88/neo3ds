@@ -1,5 +1,5 @@
 {
- "fingerprint": "c19cd0fd08ef6479",
+ "fingerprint": "3de1e6b9cd5fcf90",
  "pages": {
   "site/changelog.html": [
    "acronym:BIOS",
@@ -181,7 +181,6 @@
    "number:282",
    "number:59.8 fps",
    "number:60 fps",
-   "number:60fps",
    "number:64",
    "number:64.0 MB",
    "number:68000",
@@ -369,7 +368,7 @@
    "number:282",
    "number:59.8 fps",
    "number:59.8fps",
-   "number:60fps",
+   "number:60 fps",
    "number:64",
    "number:64.0MB",
    "number:68000",

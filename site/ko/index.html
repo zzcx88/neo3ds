@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>네오지오 3DS 에뮬레이터와 변환기 | neo3ds</title>
-<meta name="description" content="네오지오(MAME) 롬셋 zip을 3DS 설치 파일(CIA)이나 런처용 파일로 바꾸는 변환기와 에뮬레이터 엔진. 확인한 게임은 구형 3DS에서도 60fps, 게임마다 HOME 메뉴 아이콘 하나. 롬셋 282종 중 242종 변환 지원.">
+<meta name="description" content="네오지오(MAME) 롬셋 zip을 3DS 설치 파일(CIA)이나 런처용 파일로 바꾸는 변환기와 에뮬레이터 엔진. 확인한 게임은 구형 3DS에서도 60 fps, 게임마다 HOME 메뉴 아이콘 하나. 롬셋 282종 중 242종 변환 지원.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#16161C">
 <!-- 익명 제보 엔드포인트 (#188). 배포 후 worker URL을 넣는다: docs/build.md §7.3 -->
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="neo3ds">
 <meta property="og:title" content="네오지오 3DS 에뮬레이터와 변환기 | neo3ds">
-<meta property="og:description" content="MAME 롬셋 zip → 3DS 설치 파일(CIA)이나 런처용 파일. 확인한 게임은 구형 3DS에서 60fps로 도는 네오지오 에뮬레이터와 설치 없는 웹 변환기.">
+<meta property="og:description" content="MAME 롬셋 zip → 3DS 설치 파일(CIA)이나 런처용 파일. 확인한 게임은 구형 3DS에서 60 fps로 도는 네오지오 에뮬레이터와 설치 없는 웹 변환기.">
 <meta property="og:url" content="https://zzcx88.github.io/neo3ds/ko/">
 <meta property="og:image" content="https://zzcx88.github.io/neo3ds/media/og-ko.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="네오지오 3DS 에뮬레이터와 변환기 | neo3ds">
-<meta name="twitter:description" content="MAME 롬셋 zip → 3DS 설치 파일(CIA). 확인한 게임은 구형 3DS에서 60fps.">
+<meta name="twitter:description" content="MAME 롬셋 zip → 3DS 설치 파일(CIA). 확인한 게임은 구형 3DS에서 60 fps.">
 <meta name="twitter:image" content="https://zzcx88.github.io/neo3ds/media/og-ko.png?v=2">
 <script type="application/ld+json">
 {
@@ -72,35 +72,24 @@
 </header>
 
 <main id="main">
-<noscript><p style="padding:12px 24px" data-i18n="a11y.noscript">이 페이지는 JavaScript가 필요합니다. 게임 목록과 런처 데모가 동작하지 않습니다.</p></noscript>
+<noscript><p class="noscript-note" data-i18n="a11y.noscript">이 페이지는 JavaScript가 필요합니다. 게임 목록과 런처 데모가 동작하지 않습니다.</p></noscript>
 
 <!-- ── HERO ─────────────────────────────────────────────────────────────── -->
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1 data-i18n="hero.h1">그 시절 오락실, <br>이제 당신의 3DS에서</h1>
-      <p class="lede hero-lede"><span data-i18n="hero.lede1">네오지오 롬셋을 3DS에서 실행할 수 있는 파일로 바꿉니다.</span> <span data-i18n="hero.lede2">브라우저에서 바로 변환하거나, PC용 변환기를 사용할 수 있습니다.</span> <span data-i18n="hero.lede3">전용 런처를 설치하면 게임을 목록에서 골라 실행할 수 있습니다.</span></p>
+      <h1 data-i18n="hero.h1">네오지오 롬셋을 3DS 파일로 변환</h1>
+      <p class="lede hero-tagline" data-i18n="hero.tag">그 시절 오락실, 이제 당신의 3DS에서</p>
+      <p class="lede hero-lede"><span data-i18n="hero.lede2">브라우저에서 바로 변환할 수 있습니다.</span> <span data-i18n="hero.lede3">전용 런처를 설치하면 게임을 목록에서 골라 실행할 수 있습니다.</span></p>
       <div class="cta-row">
         <a class="btn btn-primary btn-lg" href="convert.html" data-i18n="cta.web">웹으로 변환</a>
-        <details class="pc-download">
-          <summary class="btn btn-ghost btn-lg" data-i18n="cta.pc">PC로 변환</summary>
-          <div class="pc-download-panel">
-            <a href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter.zip" data-i18n="cta.dlWin">Windows x64 받기</a>
-            <a href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter-linux-x64.zip" data-i18n="cta.dlLin">Linux x64 받기</a>
-            <a href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter-osx-arm64.zip" data-i18n="cta.dlMac">macOS Apple Silicon 받기</a>
-            <p class="tiny" data-i18n="dl.convNote">macOS는 Apple Silicon 전용이니 Intel Mac에서는 브라우저 변환기를 쓰세요.</p>
-          </div>
-        </details>
         <a class="btn btn-ghost btn-lg" href="download.html" data-i18n="cta.launcher">런처 다운로드</a>
-      </div>
-      <div class="hero-product">
-        <p data-i18n="hero.about1">네오지오는 SNK의 아케이드 기판(MVS)과 가정용 기기(AES)입니다. neo3ds는 그 롬셋을 3DS에 설치할 수 있는 파일로 바꾸는 변환기와, 3DS에서 게임을 실행하는 엔진입니다.</p>
       </div>
     </div>
 
     <!-- 3DS 런처 체험 -->
-    <figure class="device-col" id="deviceDemo" lang="en" aria-busy="true" style="position:relative;visibility:hidden">
-      <p id="deviceLoading" role="status" style="visibility:visible;position:absolute;top:40%;left:0;right:0;text-align:center">3DS demo loading or unavailable. JavaScript is required.</p>
+    <figure class="device-col" id="deviceDemo" lang="en" aria-busy="true">
+      <p id="deviceLoading" role="status">3DS demo loading or unavailable. JavaScript is required.</p>
       <div class="device-stage" id="deviceStage" inert aria-hidden="true">
       <span class="device-shadow" aria-hidden="true"></span>
       <div class="device" id="introDevice">
@@ -235,9 +224,15 @@
     <a class="hero-stats" href="#games">
       <span class="stat"><b>242 / 282</b><span data-i18n="hero.st1">롬셋 변환 가능</span></span>
       <span class="stat"><b>26</b><span data-i18n="hero.st2">실기 확인</span></span>
-      <span class="stat"><b>60fps</b><span data-i18n="hero.st3">확인한 게임</span></span>
+      <span class="stat"><b>60 fps</b><span data-i18n="hero.st3">확인한 게임</span></span>
     </a>
     <p class="tiny"><a class="hero-notes" href="changelog.html" data-i18n="hero.notes">패치노트</a></p>
+  </div>
+</section>
+
+<section class="sec-about" id="about">
+  <div class="wrap">
+    <p class="about" data-i18n="hero.about1">네오지오는 SNK의 아케이드 기판(MVS)과 가정용 기기(AES)입니다. neo3ds는 그 롬셋을 3DS에 설치할 수 있는 파일로 바꾸는 변환기와, 3DS에서 게임을 실행하는 엔진입니다.</p>
   </div>
 </section>
 
@@ -267,7 +262,7 @@
 
     <div class="outputs">
       <div class="out-card out-card-launch">
-        <p class="kicker" data-i18n="launch.kicker">여러 개를 모을 거라면</p>
+        <p class="kicker" data-i18n="launch.kicker">여러 게임 모음용</p>
         <h3 data-i18n="launch.h2">런처 앱 하나로 전부</h3>
         <p data-i18n="launch.lede">게임마다 CIA를 깔지 않아도 됩니다. 런처 하나만 설치하면 SD 카드에 넣은 게임 파일이 목록으로 뜨고, 거기서 고르면 HOME 메뉴 아이콘은 하나만 생깁니다.</p>
         <div class="out-launch-body">
@@ -293,6 +288,18 @@
         </div>
         <a class="btn btn-ghost" href="convert.html?mode=cia" data-i18n="out.ciaCta">게임 CIA 만들기</a>
       </div>
+      <div class="out-alt">
+        <div>
+          <h3 data-i18n="out.pcH">PC 변환기</h3>
+          <p data-i18n="out.pcP">브라우저 대신 PC에서 변환합니다. 게임 CIA와 런처용 파일을 모두 만듭니다.</p>
+          <p class="tiny" data-i18n="dl.convNote">macOS는 Apple Silicon 전용이니 Intel Mac에서는 브라우저 변환기를 쓰세요.</p>
+        </div>
+        <div class="out-alt-links">
+          <a class="btn btn-ghost" href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter.zip" data-i18n="cta.dlWin">Windows x64 받기</a>
+          <a class="btn btn-ghost" href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter-linux-x64.zip" data-i18n="cta.dlLin">Linux x64 받기</a>
+          <a class="btn btn-ghost" href="https://github.com/zzcx88/neo3ds/releases/latest/download/neo3ds-converter-osx-arm64.zip" data-i18n="cta.dlMac">macOS Apple Silicon 받기</a>
+        </div>
+      </div>
     </div>
 
     <div class="prep">
@@ -312,7 +319,7 @@
   <div class="wrap">
     <h2 data-i18n="games.h2">호환 게임목록</h2>
     <p class="lede narrow" data-i18n="games.lede">롬셋 282종을 알아보고 그중 242종을 변환합니다. 26종은 구형 3DS 실기에서 돌려 봤습니다.</p>
-    <p class="tiny" style="margin:8px 0 18px"><a href="compat.html" data-i18n="games.all">282종 전체 목록 보기</a></p>
+    <p class="tiny games-all"><a href="compat.html" data-i18n="games.all">282종 전체 목록 보기</a></p>
 
     <!-- 시리즈 롱테일 페이지로 가는 유일한 홈 링크 (#198). 앵커 텍스트는 검색어(게임명 + 3DS)에 맞춘다. -->
     <h3 class="series-h" data-i18n="games.seriesH">시리즈로 찾기</h3>
@@ -387,7 +394,7 @@
         <p data-i18n="faq.a1">제공하지 않습니다. 갖고 있는 게임의 롬셋이 필요하고 만든 CIA에는 롬이 들어 있으니 배포하면 안 됩니다.</p>
       </details>
       <details>
-        <summary data-i18n="faq.q2">구형 3DS에서도 60fps인가요?</summary>
+        <summary data-i18n="faq.q2">구형 3DS에서도 60 fps인가요?</summary>
         <p data-i18n="faq.a2">실기에서 풀 스피드로 확인한 게임은 KOF '95부터 '99까지, 2000, 2002, 메탈슬러그 1, X, 3, 5, 네오 터프 마스터즈, 네오 드리프트 아웃, SVC Chaos, 사무라이 쇼다운 5 스페셜입니다. 메탈슬러그 2, X, 3은 원래 기판에서도 느려지던 장면에서 똑같이 느려집니다. 소닉윙즈 3는 플레이할 수 있는 수준입니다.</p>
         <p class="perf"><b data-i18n="speed.meas">실측 기준</b> <span data-i18n="speed.line">KOF '98은 64.0MB에서 20.3MB로. 한 프레임 16.7ms, 59.8fps.</span> <a href="https://github.com/zzcx88/neo3ds/blob/main/docs/TECHNICAL.ko.md" data-i18n-attr="href:speed.docHref" data-i18n="speed.doc">기술 문서</a></p>
       </details>
