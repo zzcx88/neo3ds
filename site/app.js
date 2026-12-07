@@ -441,8 +441,6 @@ function renderPages(pages) {
     if (b.disabled) return;
     page = Number(b.dataset.page);
     refresh();
-    const top = exList.getBoundingClientRect().top + scrollY - 70;
-    scrollTo({ top, behavior: 'auto' });
   }));
 }
 
