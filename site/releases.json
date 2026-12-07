@@ -52,7 +52,7 @@
       {
         "t": { "ko": "MVS: Metal Slug 2·Last Blade 2가 초록 화면에서 멈추던 문제", "en": "MVS: Metal Slug 2 and Last Blade 2 stuck on the green screen" },
         "d": {
-          "ko": "아케이드(MVS) 바이오스 시작 시 초록 점검 화면에서 1분 가까이 정지한 듯 보임\n점검 전에 게임 코드를 잠깐 돌리는 게임에서 1.4.0의 빨리 감기가 일찍 종료 → 점검 화면 한 프레임에 1초 가까이 소요\nAzahar 측정으로 2~3초 안에 시작\n런처만 재설치 (#215)",
+          "ko": "아케이드(MVS) 바이오스 시작 시 초록 점검 화면에서 1분 가까이 정지한 듯 보임\n점검 전에 게임 코드를 조금 돌리는 게임은 1.4.0의 빨리 감기가 일찍 끝나 점검 화면 한 프레임에 1초 가까이 걸림\nAzahar 측정으로 2~3초 안에 시작\n런처만 재설치 (#215)",
           "en": "Arcade (MVS) BIOS start: green check screen looks frozen for about a minute\nGames that run some game code before the check: 1.4.0 fast start ended too early, so a check-screen frame took close to a second\nStarts within 2-3 s (measured in Azahar)\nLauncher reinstall only (#215)"
         }
       }
@@ -273,7 +273,7 @@
       {
         "t": { "ko": "SVC Chaos Plus", "en": "SVC Chaos Plus" },
         "d": {
-          "ko": "파이트케이드 부틀렉 롬셋(svcplus)을 구형 3DS 풀스피드로 지원",
+          "ko": "파이트케이드에서 쓰는 해적판 롬셋(svcplus)을 구형 3DS 풀스피드로 지원",
           "en": "The svcplus bootleg set Fightcade players use runs at full speed on an Old 3DS"
         }
       },
@@ -386,7 +386,7 @@
       {
         "t": { "ko": "첫 릴리스", "en": "First release" },
         "d": {
-          "ko": "구형 3DS 풀스피드(KOF'98·KOF'99, 메탈슬러그 X·3)\n롬셋 282종 중 235종 변환\nCMC42/50·SMA·PCM2·KOF2002 복호화",
+          "ko": "구형 3DS 풀스피드(KOF'98·KOF'99, 메탈슬러그 X·3)\n롬셋 282종 중 235종 변환\nCMC42/50·SMA·PCM2·KOF2002 해독",
           "en": "Full speed on an Old 3DS (KOF '98/'99, Metal Slug X/3)\n235 of 282 romsets convert\nCMC42/50, SMA, PCM2 and KOF2002 decryption"
         }
       },

@@ -252,7 +252,7 @@ static void draw_all(void) {
 		};
 		for (int i = 0; i < 6; i++) ui_text(8, 50 + i * 14, help[i], i ? UI_DIM : UI_TEXT, 1);
 		ui_text(8, 50 + 7 * 14, "Or press Y to get one from the PC", UI_DIM, 1);
-		ui_text(8, 50 + 8 * 14, "over the Wi-Fi.", UI_DIM, 1);
+		ui_text(8, 50 + 8 * 14, "over Wi-Fi.", UI_DIM, 1);
 		draw_receive_button();
 	}
 	ui_flush();

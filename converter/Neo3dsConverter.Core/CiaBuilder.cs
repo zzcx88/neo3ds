@@ -90,7 +90,7 @@ public sealed class CiaJob
         var exact = GameDb.Find(set ?? name);
         if (exact == null)
         {
-            string detail = L($"'{name}'은(는) MAME 네오지오 롬셋 이름이 아닙니다. MAME 롬셋 zip만 지원합니다. zip 파일 이름을 바꾸지 마세요.",
+            string detail = L($"'{name}' zip은 MAME 네오지오 롬셋 이름이 아닙니다. MAME 롬셋 zip만 지원합니다. zip 파일 이름을 바꾸지 마세요.",
                 $"'{name}' is not a MAME Neo Geo romset name. Only MAME romset zips are supported; keep the zip's original file name.");
             return (null, detail, new ConverterException(FailureKind.NotRomset, detail));
         }

@@ -184,7 +184,7 @@ public sealed class MainForm : Form
         }
         catch (Exception e)
         {
-            Log(L("이미지를 읽을 수 없습니다: ", "Can't read the picture: ") + FailureText.LogLines(e));
+            Log(L("이미지를 읽지 못했습니다: ", "Can't read the picture: ") + FailureText.LogLines(e));
         }
     }
 
@@ -252,7 +252,7 @@ public sealed class MainForm : Form
         SetSingleFields(false);
         romBox.Text = L($"{batch.Count}개 선택", $"{batch.Count} zips");
         setLabel.Text = ok == batch.Count ? L($"✔ 모두 변환 가능 ({ok}개)", $"✔ all {ok} can be converted")
-            : L($"변환 가능 {ok}개 / 불가 {batch.Count - ok}개 (아래 기록 참고)", $"{ok} can be converted, {batch.Count - ok} can't (see the log)");
+            : L($"변환 가능 {ok}개 / 불가 {batch.Count - ok}개 (아래 로그 참고)", $"{ok} can be converted, {batch.Count - ok} can't (see the log)");
         setLabel.ForeColor = ok == batch.Count ? Color.ForestGreen : ok > 0 ? Color.DarkOrange : Color.Firebrick;
         biosLabel.Text = noBios == 0 ? L("✔ neogeo.zip 발견", "✔ neogeo.zip found")
             : L($"✘ neogeo.zip 없는 폴더의 롬 {noBios}개", $"✘ {noBios} zips have no neogeo.zip next to them");
@@ -502,7 +502,7 @@ public sealed class MainForm : Form
         dlg.FormClosed += (_, _) =>
         {
             sendDialog = null;
-            Log(L("3DS 전송을 마쳤습니다.", "Stopped sending to the 3DS."));
+            Log(L("3DS 전송을 멈췄습니다.", "Stopped sending to the 3DS."));
         };
         dlg.Show(this);
     }

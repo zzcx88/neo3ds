@@ -123,7 +123,7 @@
             <li><b>MVS: Metal Slug 2·Last Blade 2가 초록 화면에서 멈추던 문제</b>
               <ul class="rel-points">
                 <li>아케이드(MVS) 바이오스 시작 시 초록 점검 화면에서 1분 가까이 정지한 듯 보임</li>
-                <li>점검 전에 게임 코드를 잠깐 돌리는 게임에서 1.4.0의 빨리 감기가 일찍 종료 → 점검 화면 한 프레임에 1초 가까이 소요</li>
+                <li>점검 전에 게임 코드를 조금 돌리는 게임은 1.4.0의 빨리 감기가 일찍 끝나 점검 화면 한 프레임에 1초 가까이 걸림</li>
                 <li>Azahar 측정으로 2~3초 안에 시작</li>
                 <li>런처만 재설치 (<a href="https://github.com/zzcx88/neo3ds/issues/215">#215</a>)</li>
               </ul>
@@ -349,7 +349,7 @@
         <ul class="rel-items">
             <li><b>SVC Chaos Plus</b>
               <ul class="rel-points">
-                <li>파이트케이드 부틀렉 롬셋(svcplus)을 구형 3DS 풀스피드로 지원</li>
+                <li>파이트케이드에서 쓰는 해적판 롬셋(svcplus)을 구형 3DS 풀스피드로 지원</li>
               </ul>
             </li>
             <li><b>AES/MVS 전환</b>
@@ -464,7 +464,7 @@
               <ul class="rel-points">
                 <li>구형 3DS 풀스피드(KOF'98·KOF'99, 메탈슬러그 X·3)</li>
                 <li>롬셋 282종 중 235종 변환</li>
-                <li>CMC42/50·SMA·PCM2·KOF2002 복호화</li>
+                <li>CMC42/50·SMA·PCM2·KOF2002 해독</li>
               </ul>
             </li>
             <li><b>변환기</b>
@@ -499,7 +499,7 @@
         </div>
         <ul class="rel-points web-points">
           <li>준비물·결과물·변환 전 차단 이유를 넓은 화면에서 더 넓게 표시</li>
-          <li>안내 제목·제보 문구 간결화 (<a href="https://github.com/zzcx88/neo3ds/issues/395">#395</a>)</li>
+          <li>안내 제목·신고 문구 간결화 (<a href="https://github.com/zzcx88/neo3ds/issues/395">#395</a>)</li>
         </ul>
       </li>
       <li class="rel web-day">
@@ -522,7 +522,7 @@
           <li>변환기 페이지에 정적 안내 추가</li>
           <li>게임 롬셋 zip·neogeo.zip(바이오스) 필요, 게임 CIA(.cia)와 런처용 파일(.neo3ds)의 차이 안내</li>
           <li>변환 전 차단 이유 7가지와 각각의 다음 행동을 표로 정리, 변환 중 실패와 구분</li>
-          <li>로그를 첨부해 제보하는 방법 안내 (<a href="https://github.com/zzcx88/neo3ds/issues/375">#375</a>)</li>
+          <li>로그를 첨부해 신고하는 방법 안내 (<a href="https://github.com/zzcx88/neo3ds/issues/375">#375</a>)</li>
         </ul>
       </li>
       <li class="rel web-day">
@@ -546,13 +546,13 @@
             <li><b>실패 알림과 목록을 쉬운 말로</b>
               <ul class="rel-points">
                 <li>변환 실패 시 알림·게임 줄에 원인 1문장·다음 행동 1문장만 표시</li>
-                <li>기술적 원문은 로그와 제보 내용에 그대로 유지 (<a href="https://github.com/zzcx88/neo3ds/issues/337">#337</a>)</li>
+                <li>기술적 원문은 로그와 신고 내용에 그대로 유지 (<a href="https://github.com/zzcx88/neo3ds/issues/337">#337</a>)</li>
               </ul>
             </li>
             <li><b>실패 사유를 메모리·도구·게임 DB로 구분</b>
               <ul class="rel-points">
                 <li>'확실한 원인을 찾지 못했습니다'로 묶던 그래픽 단계 실패를 브라우저 메모리 부족·변환 도구 중단·게임 DB 문제로 분리 안내</li>
-                <li>로그·제보에도 같은 구분 유지 (<a href="https://github.com/zzcx88/neo3ds/issues/342">#342</a>)</li>
+                <li>로그·신고에도 같은 구분 유지 (<a href="https://github.com/zzcx88/neo3ds/issues/342">#342</a>)</li>
               </ul>
             </li>
             <li><b>빠진 롬 파일과 부모 롬셋 안내</b>
@@ -595,7 +595,7 @@
         <ul class="rel-items">
             <li><b>변환 결과의 문제 보고 버튼 제거</b>
               <ul class="rel-points">
-                <li>다운로드 버튼 옆 문제 보고 버튼 제거</li>
+                <li>다운로드 버튼 옆 문제 신고 버튼 제거</li>
                 <li>실패 시 진행 구역 알림·하단 문제 신고 안내는 유지 (<a href="https://github.com/zzcx88/neo3ds/issues/240">#240</a>)</li>
               </ul>
             </li>
@@ -707,7 +707,7 @@
                 <li>12레벨로 낮춰 kof98h 변환 13.9초 → 7.0초, 압축 결과는 0.9%만 증가 (<a href="https://github.com/zzcx88/neo3ds/issues/120">#120</a>)</li>
               </ul>
             </li>
-            <li><b>롬 zip 분석 1.8초 → 0.03초</b>
+            <li><b>게임 zip 분석 1.8초 → 0.03초</b>
               <ul class="rel-points">
                 <li>zip 중앙 디렉터리만 읽어 이름·CRC·크기를 먼저 확인, 필요한 항목만 나중에 해제</li>
                 <li>40.8MB zip에서 실제로 읽는 바이트가 0.13MB로 감소 (<a href="https://github.com/zzcx88/neo3ds/issues/121">#121</a>)</li>
@@ -767,8 +767,8 @@
         <ul class="rel-items">
             <li><b>웹 변환기 공개</b>
               <ul class="rel-points">
-                <li>롬 zip과 neogeo.zip을 올리면 브라우저 안에서 3DS CIA를 만드는 웹 변환기 공개</li>
-                <li>보호 스킴 6종, 게임 CIA·런처용 파일·런처 CIA, 여러 게임 배치 변환 지원</li>
+                <li>게임 zip과 neogeo.zip을 올리면 브라우저 안에서 3DS CIA를 만드는 웹 변환기 공개</li>
+                <li>보호 방식 6종, 게임 CIA·런처용 파일·런처 CIA, 여러 게임 배치 변환 지원</li>
                 <li>파일은 외부로 전송되지 않음 (<a href="https://github.com/zzcx88/neo3ds/issues/39">#39</a> <a href="https://github.com/zzcx88/neo3ds/issues/40">#40</a>)</li>
               </ul>
             </li>

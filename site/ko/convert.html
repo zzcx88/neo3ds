@@ -179,7 +179,7 @@
       <ul class="gate-facts" data-i18n-attr="aria-label:gate.factLabel" aria-label="변환 전 확인">
         <li><b data-i18n="gate.biosT">neogeo.zip(바이오스) 필수</b> <span data-i18n="gate.biosD">게임 zip과 함께 올리세요. 모든 변환에 필요합니다.</span></li>
         <li><b data-i18n="gate.batchT">여러 게임 한 번에</b> <span data-i18n="gate.batchD">게임 zip을 여러 개 올리면 차례로 변환하므로 게임마다 새로고침할 필요가 없습니다.</span></li>
-        <li><b data-i18n="gate.onlyT">MAME 네오지오 롬셋 zip만</b> <span data-i18n="gate.onlyD">롬셋 이름과 칩 CRC가 MAME 규격과 같아야 변환됩니다. 합본 롬은 부모 롬셋도 함께 올리세요 (kof98h.zip + kof98.zip).</span></li>
+        <li><b data-i18n="gate.onlyT">MAME 네오지오 롬셋 zip만</b> <span data-i18n="gate.onlyD">롬셋 이름과 칩 CRC가 MAME 규격과 같아야 변환됩니다. 분할 롬셋은 부모 롬셋도 함께 올리세요(kof98h.zip + kof98.zip).</span></li>
       </ul>
     </div>
 
@@ -284,7 +284,7 @@
     <h2 id="gateProgH2" tabindex="-1" data-i18n="gate.progH2">진행</h2>
     <p class="lede narrow" data-i18n="gate.progLede">변환 단계마다 결과가 표시됩니다. 완료되면 여기에서 다운로드하세요.</p>
     <p class="gate-alert hidden" id="gateAlert" role="alert"></p>
-    <a class="btn btn-ghost btn-sm hidden" id="gateReportJump" href="index.html#feedback" data-i18n="report.open">문제 보고</a>
+    <a class="btn btn-ghost btn-sm hidden" id="gateReportJump" href="index.html#feedback" data-i18n="report.open">문제 신고</a>
     <div class="result hidden" id="gateResult" role="region" aria-labelledby="gateResultH">
       <h3 id="gateResultH" data-i18n="gate.resultH">결과</h3>
       <p class="result-line" id="gateResultLine"></p>
@@ -308,7 +308,7 @@
         <li data-step="cia"><span class="pipe-no">4</span><div><h3 data-i18n="gate.p4t">결과물 묶기</h3><p data-i18n="gate.p3d">WASM 도구로 결과물을 묶습니다.</p></div></li>
       </ol>
       <div class="conv-side">
-        <pre class="log" id="gateLog" aria-label="게이트 로그" data-i18n-attr="aria-label:gate.logLabel"></pre>
+        <pre class="log" id="gateLog" aria-label="변환 로그" data-i18n-attr="aria-label:gate.logLabel"></pre>
         <p class="tiny" data-i18n="gate.logNote">로그 한 줄마다 경과 시간, 게임, 단계가 표시되고 결과물은 보통 수십 MB입니다.</p>
       </div>
     </div>
@@ -352,7 +352,7 @@
         <tbody>
           <tr><td data-i18n="gate.block1c">zip 이름이 롬셋 이름과 다름</td><td data-i18n="gate.block1a">원본 zip 이름을 그대로 둡니다. kof98h.zip이면 kof98h.zip으로 올립니다.</td></tr>
           <tr><td data-i18n="gate.block2c">칩 CRC가 기대한 버전과 다름</td><td data-i18n="gate.block2a">다른 버전의 롬셋입니다. MAME 롬셋 원본 zip으로 다시 올립니다.</td></tr>
-          <tr><td data-i18n="gate.block3c">롬 파일이 빠졌거나 부모 롬셋이 필요함</td><td data-i18n="gate.block3a">같은 버전의 zip을 모두 올립니다. 합본이면 부모 롬셋도 함께 올립니다(kof98h.zip + kof98.zip).</td></tr>
+          <tr><td data-i18n="gate.block3c">롬 파일이 빠졌거나 부모 롬셋이 필요함</td><td data-i18n="gate.block3a">같은 버전의 zip을 모두 올립니다. 분할 롬셋이면 부모 롬셋도 함께 올립니다(kof98h.zip + kof98.zip).</td></tr>
           <tr><td data-i18n="gate.block4c">neogeo.zip(바이오스)이 없음</td><td data-i18n="gate.block4a">게임 zip과 함께 neogeo.zip을 올립니다. 모든 변환에 필요합니다.</td></tr>
           <tr><td data-i18n="gate.block5c">neogeo.zip에 필요한 칩이 없음</td><td data-i18n="gate.block5a">다른 neogeo.zip으로 바꾸세요. 칩이 빠진 파일은 변환에 쓸 수 없습니다.</td></tr>
           <tr><td data-i18n="gate.block6c">지원하지 않는 카트리지</td><td data-i18n="gate.block6a">보호 칩이 있거나 트랙볼 전용, 해적판인 롬셋입니다. <a href="compat.html">호환 목록</a>에서 변환 가능한 게임을 고릅니다.</td></tr>

@@ -187,12 +187,12 @@ public static class CommandLine
             출력: out-dir, 없으면 zip 폴더. zip 여러 개로 2개 이상 만들면 그 아래 neo3ds-batch-YYYYMMDD-HHMMSS 폴더에 모으고 마지막 줄에 DIR <폴더>를 출력합니다.
 
             옵션:
-              --title "..."        타이틀 지정 (zip 1개만)
+              --title "..."        게임 이름 지정 (zip 1개만)
               --icon icon.png      아이콘 지정 (zip 1개만)
               --banner banner.png  배너 지정 (zip 1개만)
               --set romset         롬셋 강제 지정 (zip 1개만)
               --system aes|mvs     기종 모드
-              --region eu|jp|us    리전 (기본값 eu)
+              --region eu|jp|us    지역 (기본값 eu)
               --pack               CIA 대신 런처용 .neo3ds 출력
               --lang ko|en         메시지 언어 (기억됨)
             """, $"""

@@ -5,7 +5,7 @@
       {
         "t": {
           "ko": "시스템 선택이 무시될 때 안내",
-          "en": "System pick could not be honoured"
+          "en": "System pick could not be honored"
         },
         "d": {
           "ko": "neogeo.zip에 고른 바이오스가 없으면 변환 전에 선택 영역에서 안내\n변환 로그에도 빠진 칩 이름과 함께 경고 표시 (#417 #418)",
@@ -23,11 +23,11 @@
     "items": [
       {
         "t": {
-          "ko": "변환 안내 배치와 제보 문구 정리",
+          "ko": "변환 안내 배치와 신고 문구 정리",
           "en": "Clearer converter guide layout and reporting text"
         },
         "d": {
-          "ko": "준비물·결과물·변환 전 차단 이유를 넓은 화면에서 더 넓게 표시\n안내 제목·제보 문구 간결화 (#395)",
+          "ko": "준비물·결과물·변환 전 차단 이유를 넓은 화면에서 더 넓게 표시\n안내 제목·신고 문구 간결화 (#395)",
           "en": "Prerequisites, outputs and pre-conversion blocking reasons use more space on wide screens\nShorter guide headings and reporting text (#395)"
         }
       }
@@ -65,7 +65,7 @@
           "en": "What a conversion needs, and why a game is blocked"
         },
         "d": {
-          "ko": "변환기 페이지에 정적 안내 추가\n게임 롬셋 zip·neogeo.zip(바이오스) 필요, 게임 CIA(.cia)와 런처용 파일(.neo3ds)의 차이 안내\n변환 전 차단 이유 7가지와 각각의 다음 행동을 표로 정리, 변환 중 실패와 구분\n로그를 첨부해 제보하는 방법 안내 (#375)",
+          "ko": "변환기 페이지에 정적 안내 추가\n게임 롬셋 zip·neogeo.zip(바이오스) 필요, 게임 CIA(.cia)와 런처용 파일(.neo3ds)의 차이 안내\n변환 전 차단 이유 7가지와 각각의 다음 행동을 표로 정리, 변환 중 실패와 구분\n로그를 첨부해 신고하는 방법 안내 (#375)",
           "en": "Static guide added to the converter page\nCovers the game romset zip and neogeo.zip (the BIOS), and how a game CIA (.cia) differs from a launcher file (.neo3ds)\nTable of the seven pre-conversion blocking reasons with the next step for each, kept apart from failures during conversion\nHow to send a report with the log attached (#375)"
         }
       }
@@ -103,7 +103,7 @@
           "en": "Plain-language failure alerts and game rows"
         },
         "d": {
-          "ko": "변환 실패 시 알림·게임 줄에 원인 1문장·다음 행동 1문장만 표시\n기술적 원문은 로그와 제보 내용에 그대로 유지 (#337)",
+          "ko": "변환 실패 시 알림·게임 줄에 원인 1문장·다음 행동 1문장만 표시\n기술적 원문은 로그와 신고 내용에 그대로 유지 (#337)",
           "en": "On failure, the alert and game row show one sentence on the cause and one on what to do\nTechnical message stays as written in the log and the report payload (#337)"
         }
       },
@@ -113,7 +113,7 @@
           "en": "Failure reasons split into memory, tool and game DB"
         },
         "d": {
-          "ko": "'확실한 원인을 찾지 못했습니다'로 묶던 그래픽 단계 실패를 브라우저 메모리 부족·변환 도구 중단·게임 DB 문제로 분리 안내\n로그·제보에도 같은 구분 유지 (#342)",
+          "ko": "'확실한 원인을 찾지 못했습니다'로 묶던 그래픽 단계 실패를 브라우저 메모리 부족·변환 도구 중단·게임 DB 문제로 분리 안내\n로그·신고에도 같은 구분 유지 (#342)",
           "en": "Graphics-stage failures no longer read \"the exact cause could not be found\": they name browser memory exhaustion, a stopped conversion tool or a game DB failure\nLog and report carry the same split (#342)"
         }
       },
@@ -181,7 +181,7 @@
           "en": "Report button removed from the result"
         },
         "d": {
-          "ko": "다운로드 버튼 옆 문제 보고 버튼 제거\n실패 시 진행 구역 알림·하단 문제 신고 안내는 유지 (#240)",
+          "ko": "다운로드 버튼 옆 문제 신고 버튼 제거\n실패 시 진행 구역 알림·하단 문제 신고 안내는 유지 (#240)",
           "en": "Report button next to the download button removed\nOn failure, the alert in the progress section and the report guidance below remain (#240)"
         }
       },
@@ -240,7 +240,7 @@
         },
         "d": {
           "ko": "드롭 영역 위 '변환 전 확인' 상자 추가\nneogeo.zip(바이오스)이 모든 변환에 필요, 여러 게임 동시 업로드 가능, MAME 롬셋 zip만 변환됨을 안내\n배치 변환 실패 시 이유를 최대 3개까지 요약 (#173)",
-          "en": "\"Before you convert\" box above the drop area\nSays neogeo.zip (the BIOS) is required for every conversion, that several games can be dropped at once, and that only MAME romset zips convert\nA failed batch summarises up to three reasons (#173)"
+          "en": "\"Before you convert\" box above the drop area\nSays neogeo.zip (the BIOS) is required for every conversion, that several games can be dropped at once, and that only MAME romset zips convert\nA failed batch summarizes up to three reasons (#173)"
         }
       },
       {
@@ -328,7 +328,7 @@
         },
         "d": {
           "ko": "병렬 워커에서 의미 없던 단계별 진행 값 제거\n게임 목록 스크롤 상한을 3줄로 축소\n전체 다운로드 버튼을 변환하기 아래로 이동\n취소 버튼을 회색 톤으로 (#134 #139 #147 #150)",
-          "en": "Per-stage progress values removed from the parallel workers\nGame list capped at three visible rows\nDownload-all moved below the Convert button\nCancel took on a neutral grey tone (#134 #139 #147 #150)"
+          "en": "Per-stage progress values removed from the parallel workers\nGame list capped at three visible rows\nDownload-all moved below the Convert button\nCancel took on a neutral gray tone (#134 #139 #147 #150)"
         }
       }
     ],
@@ -352,7 +352,7 @@
       },
       {
         "t": {
-          "ko": "롬 zip 분석 1.8초 → 0.03초",
+          "ko": "게임 zip 분석 1.8초 → 0.03초",
           "en": "Rom zip analysis: 1.8 s to 0.03 s"
         },
         "d": {
@@ -444,7 +444,7 @@
           "en": "The web converter opens"
         },
         "d": {
-          "ko": "롬 zip과 neogeo.zip을 올리면 브라우저 안에서 3DS CIA를 만드는 웹 변환기 공개\n보호 스킴 6종, 게임 CIA·런처용 파일·런처 CIA, 여러 게임 배치 변환 지원\n파일은 외부로 전송되지 않음 (#39 #40)",
+          "ko": "게임 zip과 neogeo.zip을 올리면 브라우저 안에서 3DS CIA를 만드는 웹 변환기 공개\n보호 방식 6종, 게임 CIA·런처용 파일·런처 CIA, 여러 게임 배치 변환 지원\n파일은 외부로 전송되지 않음 (#39 #40)",
           "en": "The web converter opened: drop a rom zip and neogeo.zip and the browser builds a 3DS CIA\nCovers six protection schemes, game CIAs, launcher files, the launcher CIA and batch conversion\nNo file leaves the tab (#39 #40)"
         }
       },

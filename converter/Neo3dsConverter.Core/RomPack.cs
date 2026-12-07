@@ -369,7 +369,7 @@ public sealed class RomSet : IDisposable
         if (byCrc.TryGetValue(crc.Value, out var e)) return ReadEntry(e, FailureKind.ZipCorrupt);
         if (byName.TryGetValue(name, out var wrong))
             throw new ConverterException(FailureKind.CrcMismatch,
-                L($"{wrong.Name}의 CRC가 다릅니다 ({wrong.Crc32:x8}, 기대값 {crc:x8}). {game}과(와) 다른 버전의 롬셋입니다.", $"{wrong.Name} has CRC {wrong.Crc32:x8}, expected {crc:x8}: not the {game} romset version."))
+                L($"{wrong.Name}의 CRC가 다릅니다 ({wrong.Crc32:x8}, 기대값 {crc:x8}). {game} 롬셋과 다른 버전입니다.", $"{wrong.Name} has CRC {wrong.Crc32:x8}, expected {crc:x8}: not the {game} romset version."))
             { Set = game };
         throw new ConverterException(FailureKind.Missing,
             L($"{Description}에 {name} (CRC {crc:x8}) 파일이 없습니다.", $"{Description} has no {name} (CRC {crc:x8})."))

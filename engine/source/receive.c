@@ -149,7 +149,7 @@ static bool prepare(void) {
 	recv_draw_frame(item_count == 1 ? items[0].t.name : NULL, "A: start   B: cancel");
 	u64 available = 0, cluster = 0;
 	recv_free_space(&available, &cluster);
-	snprintf(s, sizeof s, "%.1f MB in all, %.1f MB free", total / (1024.0 * 1024.0), available / (1024.0 * 1024.0));
+	snprintf(s, sizeof s, "%.1f MB total, %.1f MB free", total / (1024.0 * 1024.0), available / (1024.0 * 1024.0));
 	recv_line(80, s, UI_TEXT);
 	if (item_count == 1) recv_line(100, "This game is already on the SD card.", UI_DIM);
 	ui_flush();

@@ -1,6 +1,6 @@
 # neo3ds 엔진
 
-3DS용 Neo Geo 에뮬레이터 엔진. devkitARM + libctru로 빌드하며, gngeo 에뮬레이션 코어를 3DS에 맞게 붙인 것이다.
+3DS용 Neo Geo 에뮬레이터 엔진. devkitARM + libctru로 빌드하며 gngeo 에뮬레이션 코어를 3DS에 맞게 붙인 것이다.
 
 ## 빌드
 

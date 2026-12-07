@@ -97,8 +97,8 @@ pixel to the right is one column further, one line down is -1.
 - **Triple buffering** with `gspPresentBuffer`, and its return value tells which buffer is on screen.
 - **Cache flushes** use `svcStoreProcessDataCache` directly, never `GSPGPU_FlushDataCache` (5.6 ms when
   core 1 is busy).
-- **Only the visible 304×224** is drawn, as on a TV (the outer 8 columns are overscan games don't keep
-  clean).
+- **Only the visible 304×224** is drawn, as on a TV (the outer 8 columns are overscan that games don't
+  keep clean).
 
 ### Drawing in bands (tile-based)
 

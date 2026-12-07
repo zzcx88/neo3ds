@@ -20,7 +20,7 @@ const EN = {
   'hero.lede2': 'Convert right in your browser.',
   'hero.lede3': 'Install the launcher to pick games from a list.',
   'hero.st1': 'romsets convert', 'hero.st2': 'played on hardware', 'hero.st3': 'in tested games',
-  'hero.notes': 'Release notes',
+  'hero.notes': 'Changelog',
   /* #376: static product explanation under the hero copy — readable without JS */
   'hero.about1': 'Neo Geo is SNK\'s arcade board (MVS) and its home console (AES). neo3ds is a converter that turns those romsets into files a 3DS can install, plus an engine that runs the games on the 3DS.',
   'hero.about2': 'The output comes in two shapes: a CIA installed per game, or a <code>.neo3ds</code> file that puts many games inside one launcher app. No roms or BIOS are included; you can only build from files you own.',
@@ -46,7 +46,7 @@ const EN = {
   'prep.h3': 'What to have ready',
   'prep.1b': 'A 3DS', 'prep.1d': 'Old 3DS / 2DS / New 3DS / New 2DS XL, with Luma3DS and FBI already installed.',
   'prep.2b': 'A web browser', 'prep.2d': 'Chrome, Edge, Firefox or Safari. Roms stay inside the browser.',
-  'prep.3b': 'Romsets you own', 'prep.3d': 'Prepare neogeo.zip and the ROM for the game you want to convert.',
+  'prep.3b': 'Romsets you own', 'prep.3d': 'Have two things ready: the MAME romset zip of your game and neogeo.zip (the BIOS).',
   'prep.note': 'The romset name and chip CRCs have to match the MAME set.<br>If they don\'t, the converter won\'t recognize the zip.',
   'prep.4b': 'The sound file', 'prep.4d': '<code>/3ds/dspfirm.cdc</code>',
   'conv.p5d': 'Icon (48×48) and banner (256×128) from the title or from a picture you pick.', /* convert.html gatePipe가 공유 */
@@ -79,7 +79,7 @@ const EN = {
   'games.sortYear': 'Year', 'games.sortSize': 'ROM size',
   'games.pagesLabel': 'Pages', 'games.prev': 'Previous page', 'games.next': 'Next page',
   'games.cavH3': 'Worth knowing',
-  'games.cav1': 'Some decryption schemes are implemented but have never run, because we lack the ROMs.',
+  'games.cav1': 'Some decryption schemes are implemented but have not been run, because we lack the ROMs.',
   'games.cav1b': 'Games we could not check because we don\'t have the ROMs are listed in the <a href="https://github.com/zzcx88/neo3ds/blob/main/README.md">README</a>.',
   'games.cav2': 'KOF \'98 doesn\'t convert: the MVS version has a protection chip. When the home set (kof98h) is in the zip, the converter picks it instead.',
   'games.cav3': 'When a romset is tight for memory, the converter warns you first.',
@@ -232,7 +232,7 @@ const EN = {
   'dl.qrH': 'Install with a QR code',
   'dl.qrP': '<strong>FBI → Remote Install → Scan QR Code.</strong>',
   'dl.qrP2': 'Downloads the latest launcher CIA (about 450 KB).',
-  'dl.qrNet': 'The 3DS needs an internet connection (2.4 GHz Wi-Fi).',
+  'dl.qrNet': 'The 3DS needs an internet connection, and 2.4 GHz Wi-Fi only.',
   'dl.sdH': 'Install from the SD card',
   'dl.sdP': 'If the QR fails, copy <code>neo3ds-launcher.cia</code> to the SD card and install it in FBI (SD → the file → <strong>Install CIA</strong>).',
   'dl.launcherFile': 'Download the launcher CIA for the SD card',
@@ -351,8 +351,8 @@ offerOtherLocale();
 const DB = window.NEO3DS_DB || { counts: { total: 0, ok: 0, no: 0, verified: 0 }, games: [] };
 const bySet = new Map(DB.games.map((r) => [r[0], r]));
 const CHAIN = {
-  '': ['보호칩 없음', 'no protection'],
-  'patch': ['보호칩 없음, 검사 패치', 'no protection, check patched'],
+  '': ['보호 칩 없음', 'no protection'],
+  'patch': ['보호 칩 없음, 검사 패치', 'no protection, check patched'],
   'cmc42': ['CMC42 해독', 'CMC42 decrypted'],
   'cmc50': ['CMC50 해독', 'CMC50 decrypted'],
   'sma+cmc42': ['SMA + CMC42 해독', 'SMA + CMC42 decrypted'],
