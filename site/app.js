@@ -15,9 +15,9 @@ const EN = {
   'a11y.noscript': 'This page needs JavaScript. The game list and the launcher demo will not run.',
   'nav.download': 'Download', 'nav.games': 'Compatibility', 'nav.faq': 'FAQ',
   'cta.download': 'Convert now',
-  'hero.h1': 'The arcade you remember, <br>now on your 3DS',
-  'hero.lede1': 'Turn Neo Geo romsets into files that run on your 3DS.',
-  'hero.lede2': 'Convert in your browser or use the PC converter.',
+  'hero.h1': 'Convert Neo Geo romsets to 3DS files',
+  'hero.tag': 'The arcade you remember, now on your 3DS',
+  'hero.lede2': 'Convert right in your browser.',
   'hero.lede3': 'Install the launcher to pick games from a list.',
   'hero.st1': 'romsets convert', 'hero.st2': 'played on hardware', 'hero.st3': 'in tested games',
   'hero.notes': 'Release notes',
@@ -28,7 +28,7 @@ const EN = {
   'hero.linksLabel': 'Shortcuts',
   'hero.linkConvert': 'Web converter', 'hero.linkCompat': 'Full compatibility list',
   'hero.linkSeries': 'Series pages', 'hero.linkManual': '3DS manual',
-  'cta.web': 'Convert online', 'cta.pc': 'Convert on PC', 'cta.launcher': 'Download launcher',
+  'cta.web': 'Convert online', 'cta.launcher': 'Download launcher',
   'cta.dlWin': 'Get it for Windows x64',
   'cta.dlLin': 'Get it for Linux x64', 'cta.dlMac': 'Get it for macOS (Apple Silicon)',
   'steps.h2': 'Make it, then install it',
@@ -41,6 +41,7 @@ const EN = {
   'steps.s3d': 'Install the CIA with FBI. The launcher file goes on the SD card. The download page walks through both.',
   'out.ciaH': 'Game CIA', 'out.ciaP': 'One file per game. Its own icon on the HOME menu.',
   'ways.h3': 'A CIA per game, or one launcher',
+  'out.pcH': 'PC converter', 'out.pcP': 'Convert on your PC instead of the browser. It builds game CIAs and launcher files.',
   'out.ciaCta': 'Build a game CIA',
   'prep.h3': 'What to have ready',
   'prep.1b': 'A 3DS', 'prep.1d': 'Old 3DS / 2DS / New 3DS / New 2DS XL, with Luma3DS and FBI already installed.',
@@ -49,7 +50,7 @@ const EN = {
   'prep.note': 'The romset name and chip CRCs have to match the MAME set.<br>If they don\'t, the converter won\'t recognize the zip.',
   'prep.4b': 'The sound file', 'prep.4d': '<code>/3ds/dspfirm.cdc</code>',
   'conv.p5d': 'Icon (48×48) and banner (256×128) from the title or from a picture you pick.', /* convert.html gatePipe가 공유 */
-  'launch.kicker': 'If you\'re collecting a few',
+  'launch.kicker': 'For a bigger collection',
   'launch.h2': 'One launcher for all of them',
   'launch.lede': 'Instead of installing a CIA per game, install the launcher once. The game files you put on the SD card show up as a list, and you pick from there. Only one HOME menu icon.',
   'launch.imgAlt': 'Launcher game list with the All and Fav tabs',
@@ -389,19 +390,6 @@ const sorted = (rows) => {
   return r;
 };
 
-const pcDownload = $('.pc-download');
-if (pcDownload) {
-  document.addEventListener('click', (event) => {
-    if (pcDownload.open && !pcDownload.contains(event.target)) pcDownload.open = false;
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && pcDownload.open) {
-      pcDownload.open = false;
-      $('summary', pcDownload).focus();
-    }
-  });
-}
-
 const narrow = matchMedia('(max-width: 1080px)');
 const exDetailCol = $('.ex-detail-col');
 const exPages = $('#exPages'), exCount = $('#exCount');
@@ -453,8 +441,6 @@ function renderPages(pages) {
     if (b.disabled) return;
     page = Number(b.dataset.page);
     refresh();
-    const top = exList.getBoundingClientRect().top + scrollY - 70;
-    scrollTo({ top, behavior: 'auto' });
   }));
 }
 

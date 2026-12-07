@@ -136,13 +136,15 @@ for root in ('site', 'site/ko'):
         home = f.read()
     row = re.search(r'<div class="cta-row">(.*?)<a class="hero-stats"', home, re.S)
     assert row, f'{root}: missing hero actions'
-    assert re.search(r'<a\b[^>]*href="convert\.html"[^>]*>.*?</a>\s*'
-                     r'<details class="pc-download">.*?</details>\s*'
-                     r'<a\b[^>]*href="download\.html"', row.group(1), re.S), f'{root}: hero action order'
-    menu = re.search(r'<details class="pc-download">(.*?)</details>', row.group(1), re.S).group(1)
-    assert '<summary' in menu, f'{root}: missing PC menu control'
-    links = re.findall(r'<a\b[^>]*href="([^"]+)"', menu)
-    assert links == [base + asset for asset in assets], f'{root}: unexpected PC menu links: {links}'
+    # #424: hero keeps one primary (web converter) and one secondary (launcher); the PC
+    # converter downloads moved to the steps section.
+    hero_links = re.findall(r'<a\b[^>]*href="([^"]+)"', row.group(1))
+    assert hero_links == ['convert.html', 'download.html'], f'{root}: hero actions: {hero_links}'
+    assert '<details' not in row.group(1), f'{root}: hero PC menu should be gone'
+    steps = re.search(r'<section class="sec" id="steps">(.*?)</section>', home, re.S)
+    assert steps, f'{root}: missing steps section'
+    links = [l for l in re.findall(r'<a\b[^>]*href="([^"]+)"', steps.group(1)) if l.startswith(base)]
+    assert links == [base + asset for asset in assets], f'{root}: unexpected PC links: {links}'
 
     with open(f'{root}/download.html', encoding='utf-8') as f:
         download = f.read()

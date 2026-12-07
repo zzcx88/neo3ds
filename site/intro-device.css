@@ -93,8 +93,8 @@
 .hero .neo-c { color:var(--c); }
 .hero .neo-d { color:var(--d); }
 .hero .ingame-status { position:relative; flex:none; margin:auto 2.5% calc(3*var(--u)); color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-@keyframes ingameHold { from { width:0; } to { width:100%; } }
-.hero .ingame-btn.is-holding::after { content:""; position:absolute; left:0; bottom:0; width:0; height:2px; background:var(--gold); animation:ingameHold 1s linear forwards; }
+@keyframes ingameHold { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+.hero .ingame-btn.is-holding::after { content:""; position:absolute; left:0; bottom:0; width:100%; height:2px; background:var(--gold); transform-origin:left; animation:ingameHold 1s linear forwards; }
 
 /* The info panel keeps one height across the list, the game screen and an empty Fav tab (#361):
    the tallest common state is the preview line + Back button + one-line note, about 15em. */
