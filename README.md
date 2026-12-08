@@ -239,7 +239,7 @@ An Old 3DS has two 268 MHz ARM11 cores and gives apps 64 MB in its default memor
 - **Cache-sized bands**: the screen is drawn in 16 bands of 14 lines that fit the CPU cache, shared by both cores, with triple buffering so it never tears.
 - **Battery**: no GPU work, idle cores sleep, and the SD card is written only for saves. Metal Slug 3 used 19.5% of a 1300 mAh battery per hour at middle brightness with Wi-Fi off (about 5 hours from a full charge; one measured run).
 
-New 3DS models run at 804 MHz with the L2 cache on, for plenty of headroom (not tested on hardware). The [technical write-up](docs/TECHNICAL.md) covers the measurements, what was tried and dropped, and how bugs were found.
+On a New 3DS the CIA asks for 804 MHz and the L2 cache. The [technical write-up](docs/TECHNICAL.md) covers the measurements, what was tried and dropped, and how bugs were found.
 
 ## Building from source
 
