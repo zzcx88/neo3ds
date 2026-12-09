@@ -1,43 +1,57 @@
-# 빌드 · 테스트 · 릴리스
+# Build, test, release
 
-릴리스 패키징은 OS별 러너에서 수행하고 일상 개발·검증은 macOS/Linux/Windows에서 가능하다. 단 Azahar 테스트 스크립트(§4)는 Windows 경로(`C:\devkitPro`, Azahar)가 하드코딩되어 있어 Windows에서만 실행한다.
+Release packaging runs on OS-specific GitHub runners. Day-to-day work splits by target:
 
-산출물 바이너리는 git에 커밋하지 않는다. `.gitignore` 대상: `engine/*.elf`, `converter/**/bin/`, `converter/**/obj/`, `dist/`, `out/`, `tools/`, `roms/`.
+- `site/`, the web converter, the report Worker, and the Desktop converter build on macOS and Linux.
+- The engine build and the Azahar loop are Windows-only: `scripts/build_engine.sh` and `scripts/azahar_test.sh` hardcode `/c/devkitPro`, and the Azahar helpers use PowerShell and `cygpath`. CI builds the engine in a devkitARM Docker container instead.
+- The Windows GUI converter (`Neo3dsConverter`) is Windows-only.
 
-## 1. 엔진 빌드
+Never commit build products or ROMs. `.gitignore` covers `engine/*.elf`, `converter/**/bin/`, `converter/**/obj/`, `dist/`, `out/`, `tools/`, `roms/`, `site/vendor` build products, and `docs/PROGRESS.md`.
 
-필요: devkitPro (devkitARM, libctru), `C:\devkitPro` 설치.
+Version bumps, note writing, and code↔doc pairing rules live in [docs/agents/docs-sync.md](agents/docs-sync.md). This file covers how to build, test, and package.
+
+## 1. Engine build
+
+Requires devkitPro (devkitARM, libctru) at `C:\devkitPro` on Windows.
 
 ```sh
 bash scripts/build_engine.sh
 ```
 
-- 산출물: `engine/engine.elf`
-- 추가 make 인자 전달 가능 (`bash scripts/build_engine.sh clean`)
-- msys2 bash를 직접 호출한다 (Git Bash에는 make가 없음)
+- Output: `engine/engine.elf`.
+- Extra make arguments pass through: `bash scripts/build_engine.sh clean`.
+- The script calls devkitPro's msys2 bash directly because Git Bash has no `make` on `PATH`.
+- On Linux, CI builds the same target inside the pinned devkitARM Docker image (`.github/workflows/build-release.yml`, `.github/workflows/pages.yml`).
 
-## 2. 변환기 빌드
+## 2. Converter build
 
-필요: .NET 10 SDK.
+Requires the .NET 10 SDK. There is no solution file at the repository root, so `dotnet build -c Release` alone fails. Name the project:
 
-선행 준비:
+```sh
+dotnet build -c Release converter/Neo3dsConverter
+dotnet build -c Release converter/Neo3dsConverter.Desktop
+dotnet build -c Release converter/Neo3dsConverter.Cli
+```
 
-1. 엔진 빌드 (§1) — csproj가 `engine/engine.elf`를 출력 폴더의 `tools\`에 복사한다
-2. 외부 도구 배치 (릴리스에서 받아 둘 것, git 제외):
-   - `tools/makerom/makerom.exe` ([makerom](https://github.com/3DSGuy/Project_CTR))
-   - `tools/bannertool/windows-x86_64/bannertool.exe` ([bannertool](https://github.com/diasurgical/bannertool))
+Before any of them, build the engine (§1). The projects copy `engine/engine.elf` into their output `tools/` directory. The external tools are git-excluded and must be supplied from a release zip:
+
+- `tools/makerom/makerom.exe` ([makerom](https://github.com/3DSGuy/Project_CTR))
+- `tools/bannertool/windows-x86_64/bannertool.exe` ([bannertool](https://github.com/diasurgical/bannertool))
+
+### Windows GUI
 
 ```sh
 dotnet build -c Release converter/Neo3dsConverter
 dotnet test converter/Neo3dsConverter.WinForms.Tests -c Release
 ```
 
-- 산출물: `converter/Neo3dsConverter/bin/Release/net10.0-windows/` — exe + `tools\` (`engine.elf`, `neo3ds.rsf`, `makerom.exe`, `bannertool.exe`)
-- WinForms 테스트는 Windows에서만 실행한다 (Linux·macOS는 `net10.0-windows` 실행 불가)
-- exe와 `tools\` 폴더는 항상 같이 둔다
-- 버전: `converter/Directory.Build.props`의 `<Version>`이 단일 출처 (웹용 `version.js`는 `build_wasm.sh`가 생성, git 제외)
+- Output: `converter/Neo3dsConverter/bin/Release/net10.0-windows/` with the exe and `tools/` (`engine.elf`, `neo3ds.rsf`, `makerom.exe`, `bannertool.exe`).
+- WinForms tests run on Windows only; `net10.0-windows` does not run on Linux or macOS.
+- Keep the exe and its `tools/` folder together.
 
-Linux·macOS는 Desktop 프로젝트를 쓴다. 같은 전제에 더해 `tools/linux-x64/`·`tools/osx-arm64/`의 makerom·bannertool이 필요하다 (릴리스 zip에서 받거나 `bash scripts/build_unix_tools.sh`로 빌드).
+### Linux and macOS Desktop
+
+The Desktop project has the same `engine/engine.elf` prerequisite plus `tools/linux-x64/` or `tools/osx-arm64/` makerom and bannertool. Build them with `bash scripts/build_unix_tools.sh` or copy them from a release zip.
 
 ```sh
 dotnet build -c Release converter/Neo3dsConverter.Desktop
@@ -45,213 +59,226 @@ dotnet test converter/Neo3dsConverter.Desktop.Tests -c Release
 dotnet test converter/Neo3dsConverter.Core.Tests -c Release
 ```
 
-- 산출물: `converter/Neo3dsConverter.Desktop/bin/Release/net10.0/neo3ds-converter` — 인자 없으면 창, 인자를 주면 명령줄
-- 테스트도 같은 전제(`engine/engine.elf` + `tools/`)에서 빌드된다. CI는 3개 OS에서 Core·Desktop 테스트를, Windows에서는 WinForms 테스트도 돌린다.
+- Output: `converter/Neo3dsConverter.Desktop/bin/Release/net10.0/neo3ds-converter`. With no arguments it opens a window; with arguments it runs as the command line.
+- Tests use the same runtime payload (`engine/engine.elf` + `tools/`).
 
-## 3. CIA 만들기 (수동 확인)
-
-```sh
-Neo3dsConverter.exe <게임.zip> [저장 폴더] [--title "이름"] [--icon 그림.png] [--banner 그림.png] [--set 롬셋] [--system aes|mvs] [--region eu|jp|us] [--pack] [--lang ko|en]
-Neo3dsConverter.exe <게임.zip> [게임2.zip ...] [저장 폴더] [--system aes|mvs] [--region eu|jp|us] [--pack] [--lang ko|en]
-Neo3dsConverter.exe --launcher [저장 폴더]
-```
-
-- 게임 롬 zip과 `neogeo.zip`을 같은 폴더에, zip 이름은 MAME 이름 유지
-- Title ID는 zip 파일명에서 고정 생성 → 같은 zip으로 다시 만들면 기존 설치 위에 덮어쓴다
-- `--title`·`--icon`·`--banner`·`--set`은 zip 1개일 때만 (여러 개와 함께 쓰면 오류)
-- 저장 폴더를 생략하면 zip 옆에 저장한다. `--launcher`는 `~/Downloads`(없으면 `~/Documents`)가 기본이다 (`OutputFolder.DefaultDir`)
-- 결과가 2개 이상이면 저장 폴더 안의 `neo3ds-batch-YYYYMMDD-HHMMSS` 폴더로 옮기고(같은 초에 다시 돌리면 `-2`, `-3`…), `OK` 줄에 최종 경로를, 마지막 줄에 `DIR <폴더>`를 낸다. 같은 롬셋 이름이 겹치면 `<롬셋>-2`처럼 이름을 나눈다 (#404·#407)
-- 창(GUI) 배치는 코어 1개를 남겨 창과 로그가 멈추지 않게 한다. 단일 변환과 CLI는 모든 코어를 쓴다 (`ParallelLimit`, #403)
-- 고른 시스템(`--system`)의 BIOS가 `neogeo.zip`에 없으면 있는 쪽으로 만들고 빠진 칩 이름과 함께 경고한다 (`BiosChoice`, #418)
-- `--pack`: CIA 대신 런처용 `.neo3ds` 파일 생성
-- `NEO3DS_CXI=1` 환경변수: CIA와 함께 Azahar용 CXI도 생성
-- `NEO3DS_DEBUG=1`: 실패 시 원문 예외와 스택 트레이스 출력 (평소에는 쉬운 말 두 문장만 낸다)
-- 실패 문구: CLI·창 모두 `FailureText`(Core)의 원인+행동 두 문장만 보여 준다. 창은 로그에 원문(`FailureText.Raw`)을 남기고 CLI는 `NEO3DS_DEBUG=1`에서만 원문을 낸다 (#328·#329)
-
-## 4. Azahar 테스트 (개발 루프)
-
-필요 (git 제외, 로컬 준비): `tools/azahar/azahar-windows-msvc-2126.2/azahar.exe`, `roms/*.zip`.
+### CLI
 
 ```sh
-scripts/azahar_test.sh [rom.zip]   # 기본 roms/kof98.zip
+dotnet build -c Release converter/Neo3dsConverter.Cli
 ```
 
-1. 엔진 재빌드 (`out/build.log`에 기록) → `dist/converter/tools/engine.elf`에 복사
-2. `NEO3DS_CXI=1`로 CXI 빌드 → `out/` (CXI는 `out/<롬셋>.cxi`, 예: `out/kof98.cxi`)
-3. Azahar 종료 후 CXI로 재실행
+- Output: `converter/Neo3dsConverter.Cli/bin/Release/net10.0/neo3ds-converter.dll`.
+- `site/vendor/conv/diff-all.sh` and the `NEO3DS_KEEP` workflow use this binary.
 
-사전 준비: 변환기 빌드 산출물(exe + `tools\`)을 `dist/converter/`에 복사해 둔다. 스크립트는 `dist/converter/Neo3dsConverter.exe`를 사용한다.
+CI (`.github/workflows/desktop.yml`) builds and tests Core and Desktop on Windows, Linux, and macOS, adds the WinForms build and tests on Windows, runs a no-ROM help/version smoke test, and checks that SkiaSharp resolves to 4.153.1.
 
-회귀 확인:
+## 3. Building a CIA manually
 
 ```sh
-scripts/azahar_bench.sh
+Neo3dsConverter.exe <game.zip> [out-dir] [--title "Name"] [--icon pic.png] [--banner pic.png] [--set romset] [--system aes|mvs] [--region eu|jp|us] [--pack] [--lang ko|en]
+Neo3dsConverter.exe <game.zip> [game2.zip ...] [out-dir] [--system aes|mvs] [--region eu|jp|us] [--pack] [--lang ko|en]
+Neo3dsConverter.exe --launcher [out-dir]
 ```
 
-어트랙트 데모와 대전 진입 스크린샷을 `$TEMP/claude/s/`에 저장한다 (`demo.png`, `fight.png`). 벤치 스크립트는 `roms/kof98.zip` 고정 → `out/kof98.cxi`로 실행한다.
+On Linux and macOS the same options use `./neo3ds-converter`.
 
-런처 (#256):
+- Put the game ROM zip and `neogeo.zip` in the same folder; keep MAME names for the zips.
+- The Title ID is derived from the zip file name, so rebuilding the same zip overwrites the previous install.
+- `--title`, `--icon`, `--banner`, and `--set` work with a single zip only; combining them with several zips is an error.
+- Without `out-dir`, results are written next to the zip. `--launcher` defaults to `~/Downloads`, or `~/Documents` when that is missing (`OutputFolder.DefaultDir`).
+- With two or more results, files move into `neo3ds-batch-YYYYMMDD-HHMMSS` inside the output folder. A second run in the same second gets `-2`, `-3`, and so on. The `OK` line shows the final path; the last line is `DIR <folder>`. Duplicate romset names get a `-2` suffix (#404, #407).
+- A GUI batch conversion leaves one core free so the window and log stay responsive. A single conversion and the CLI use every core (`ParallelLimit`, #403).
+- If `neogeo.zip` lacks the chosen `--system` BIOS, the converter builds with the available one and warns with the missing chip names (`BiosChoice`, #418).
+- `--pack` writes a `.neo3ds` launcher file instead of a CIA.
+- `NEO3DS_CXI=1` also writes a CXI next to the CIA for Azahar.
+- `NEO3DS_DEBUG=1` prints the raw exception and stack trace on failure; normally the CLI and GUI show only the two plain-language sentences from `FailureText` (Core). The GUI keeps the raw text in its log (`FailureText.Raw`); the CLI prints it only with `NEO3DS_DEBUG=1` (#328, #329).
+
+## 4. Azahar test loop
+
+Requires local, git-excluded files: `tools/azahar/azahar-windows-msvc-2126.2/azahar.exe` and `roms/*.zip`. The whole loop is Windows-only. If the task runs on macOS or Linux, state that in the PR body; `.github/PULL_REQUEST_TEMPLATE.md:25` explicitly allows it.
 
 ```sh
-powershell -File scripts/azahar_launcher_test.ps1 -Pack <파일.neo3ds> [-Converter <변환기 폴더, 기본 dist/converter>] [-Scenarios ok,404,cam-ok,...] [-SkipBuild]
+bash scripts/azahar_test.sh [rom.zip]   # default roms/kof98.zip
 ```
 
-`NEO3DS_RECV_TEST`로 런처를 빌드(`engine/engine_recv.elf`)한다. 이 빌드는 Azahar SD 폴더의 `3ds/neo3ds/recv_url.txt`가 있으면 카메라 대신 그 주소를 쓰고 `recv_key.txt`의 글자를 버튼으로 받으므로 창 포커스가 필요 없다. `scripts/recv_test_server.py`가 정상·오류 응답을 내고 `cam-*` 시나리오는 `scripts/recv_test_qr.py`로 만든 QR 그림을 Azahar 정지 이미지 카메라에 건다(pip으로 `qrcode`를 `out/recvtest/pydeps`에 받음). 결과는 `out/recvtest/results.txt`와 스크린샷이고 `badurl`·`b-bad`·`badpack`·`touch`는 경우마다 한 줄씩 내므로 결과 줄 수가 시나리오 수보다 많다. `touch`는 `recv_key.txt`로 좌표를 넣어 목록과 게임 화면을 조작하고 엔진이 `recv_ui.txt`에 남긴 내용으로 판정한다. 끝나면 중단됐더라도 테스트 파일을 지우고 `launcher.txt`·`receive.log`·`qt-config.ini`와 `keys`·`states`·`saves`·`snaps` 폴더를 되돌린다. 프로세스가 강제 종료되면 복사본 `out/recvtest/settings-copy`와 게임 폴더 `games.keep`이 남고 다음 실행이 시작할 때 이것으로 되돌린다.
+1. Rebuild the engine (`out/build.log`), copy `engine.elf` to `dist/converter/tools/`.
+2. Build the CXI with `NEO3DS_CXI=1` into `out/` (`out/<romset>.cxi`, e.g. `out/kof98.cxi`).
+3. Stop Azahar and relaunch it with the CXI.
 
-`Y` 수신은 기본 빌드에 들어 있으므로 실기 시험은 기본 빌드를 쓴다. `NEO3DS_RECV_TEST` 빌드를 실기에 쓰지 않는다: 버튼 파일을 초당 10번 SD에서 찾고 커서를 옮길 때마다 상태 파일을 써서 프레임이 떨어진다.
+Before the first run, copy a converter build (exe + `tools/`) into `dist/converter/`. The script uses `dist/converter/Neo3dsConverter.exe`.
 
-엔진 시험용 빌드 플래그는 `EXTRA_CFLAGS=-D<플래그>`로 켠다. 값이 있는 것은 `-D<플래그>=<값>`이다. 모두 기본 빌드에서는 꺼져 있다.
+Regression capture:
 
-| 플래그 | 용도 |
+```sh
+bash scripts/azahar_bench.sh
+```
+
+It saves an attract-demo screenshot and a fight screenshot to `$TEMP/claude/s/` (`demo.png`, `fight.png`). It always drives `roms/kof98.zip` and `out/kof98.cxi`.
+
+Launcher scenarios (#256):
+
+```sh
+powershell -File scripts/azahar_launcher_test.ps1 -Pack <file.neo3ds> [-Converter <converter folder, default dist/converter>] [-Scenarios ok,404,cam-ok,...] [-SkipBuild]
+```
+
+`NEO3DS_RECV_TEST` builds the launcher (`engine/engine_recv.elf`). That build reads `3ds/neo3ds/recv_url.txt` from the Azahar SD folder and uses the address there instead of a camera QR; it reads characters from `recv_key.txt` as buttons, so the window does not need focus. `scripts/recv_test_server.py` serves normal and broken responses; the `cam-*` scenarios show QR images from `scripts/recv_test_qr.py` to Azahar's still-image camera (the `qrcode` package is installed into `out/recvtest/pydeps` with pip). Results go to `out/recvtest/results.txt` plus one screenshot per scenario. `badurl`, `b-bad`, `badpack`, and `touch` print one line per case, so there are more result lines than scenarios. `touch` writes coordinates through `recv_key.txt` and judges the launcher list and game screen from `recv_ui.txt`. Even after a failure the script removes the test file and restores `launcher.txt`, `receive.log`, `qt-config.ini`, and the `keys`, `states`, `saves`, and `snaps` folders. If the process is killed, the copies in `out/recvtest/settings-copy` and the game folder in `games.keep` are used to restore on the next run.
+
+The default build already includes `Y` receive, so test hardware with the default build. Do not put the `NEO3DS_RECV_TEST` build on hardware: it checks button files ten times a second on the SD card and writes a state file on every cursor move, which drops frames.
+
+Engine test flags are enabled with `EXTRA_CFLAGS=-D<flag>`; flags with a value use `-D<flag>=<value>`. All are off in the default build.
+
+| Flag | Purpose |
 |---|---|
-| `NEO3DS_RECV_TEST` | Azahar 런처 시험 훅(버튼, 터치, 주소, 공간). 실기 금지 |
-| `NEO3DS_AUTOPICK` | 런처에서 2초 뒤 첫 게임 시작 |
-| `NEO3DS_AUTOPLAY` | 정해진 프레임에 동전·시작을 넣고 공격하며 오른쪽으로 이동 |
-| `NEO3DS_DIAG_START` | Diagnostics 화면으로 시작 |
-| `NEO3DS_KEYCONFIG_AT=<프레임>` | 그 프레임에 키 설정 화면 열기 |
-| `NEO3DS_KEYCONFIG_ROW=<행>` | 키 설정의 시작 커서 행 |
-| `NEO3DS_SERVICE_AT=<프레임>` | 그 프레임부터 15프레임 동안 MVS 테스트 버튼 |
-| `NEO3DS_STATE_TEST` | 1500프레임에 저장, 1800에 불러오기, 2100에 상태 해시 비교 → `sdmc:/neo3ds/statetest.txt` |
-| `NEO3DS_BENCH` | L+R: 현재 프레임을 확대 행 신·구 코드로 30번씩 그려 시간 표시 |
-| `NEO3DS_VDUMP` | L+R: 비디오 상태 저장 → `sdmc:/neo3ds/vdump_<번호>.bin` |
-| `NEO3DS_AUTODUMP=<주기>` | 그 프레임 주기마다 같은 덤프 |
-| `NEO3DS_YMLOG=<프레임>` | 그 프레임에 사운드 로그 저장 → `sdmc:/neo3ds/ymlog.txt` (MAME 비교용) |
-| `NEO3DS_CORE_LOG` | gngeo 코어 진단 출력 |
+| `NEO3DS_RECV_TEST` | Azahar launcher hooks (buttons, touch, address, space). Never on hardware. |
+| `NEO3DS_AUTOPICK` | Start the first game after two seconds in the launcher. |
+| `NEO3DS_AUTOPLAY` | Insert coin, press start, attack, and move right at fixed frames. |
+| `NEO3DS_DIAG_START` | Start on the Diagnostics screen. |
+| `NEO3DS_KEYCONFIG_AT=<frame>` | Open key config on that frame. |
+| `NEO3DS_KEYCONFIG_ROW=<row>` | Initial cursor row in key config. |
+| `NEO3DS_SERVICE_AT=<frame>` | Hold the MVS test button for 15 frames from that frame. |
+| `NEO3DS_STATE_TEST` | Save at frame 1500, load at 1800, compare state hashes at 2100 → `sdmc:/neo3ds/statetest.txt`. |
+| `NEO3DS_BENCH` | L+R: draw the current frame 30 times with the old and new zoom-row code and print the times. |
+| `NEO3DS_VDUMP` | L+R: save video state → `sdmc:/neo3ds/vdump_<n>.bin`. |
+| `NEO3DS_AUTODUMP=<period>` | Same dump every `<period>` frames. |
+| `NEO3DS_YMLOG=<frame>` | Save a sound log on that frame → `sdmc:/neo3ds/ymlog.txt` (for MAME comparison). |
+| `NEO3DS_CORE_LOG` | gngeo core diagnostic output. |
 
-### 무엇을 언제 돌리나
+### What to run and when
 
-| 테스트 | 하는 일 | 못 하는 일 |
+| Test | What it does | What it cannot do |
 |---|---|---|
-| `azahar_test.sh` | 엔진을 빌드하고 게임 하나를 단독 CXI로 실행한다 | 판정이 없어 화면을 눈으로 본다. 런처는 실행하지 않는다 |
-| `azahar_launcher_test.ps1` | 런처 시나리오를 실행하고 자동 판정한다. 실기에서 만들기 어려운 오류 경로(404, 깨진 파일, 쓰기 실패, 공간 부족)와 터치 버튼(`touch`: 좌표를 넣어 목록과 게임 화면 조작)을 포함한다 | 실제 터치 정확도, 실제 카메라, 실제 성능 |
-| 실기 | 최종 판단이다 | 드문 오류 경로를 다 보기 어렵다 |
+| `azahar_test.sh` | Builds the engine and runs one game as a standalone CXI. | No pass/fail judgement; a person watches the screen. Does not run the launcher. |
+| `azahar_launcher_test.ps1` | Runs launcher scenarios with automatic pass/fail. Covers error paths that are hard to produce on hardware (404, broken file, write failure, low space) and touch buttons (`touch`: coordinates drive the list and game screen). | Real touch accuracy, the real camera, real performance. |
+| Real hardware | The final judgement. | Rare error paths are hard to cover exhaustively. |
 
-| 상황 | 돌릴 것 |
+| Situation | Run |
 |---|---|
-| 기능 추가 | 그 기능의 시나리오를 `azahar_launcher_test.ps1`에 함께 추가한다 |
-| 실기 있음, 일반 작업 | 빌드와 새 시나리오만 돌리고 바로 실기로 간다. 공용 코드(`ui.c`, `main.c`, `sdfiles.c`)를 고쳤으면 영향받는 기능을 실기 확인 목록에 넣는다 |
-| 실기 있음, 큰 작업 후 | 요청이 있을 때 전체 시나리오를 돌리고 실기로 간다 |
-| 실기 없음, 엔진 변경 | `azahar_test.sh`와 전체 시나리오를 돌린다. 터치, 프레임 루프, 카메라, 성능에 영향이 있으면 PR 본문에 `실기 확인 필요`라고 적고, 실기 결과가 나온 뒤에 머지한다 |
-| 릴리스 직전 | 전체 시나리오를 한 번 돌리고 실기로 간다 |
-| 사이트, 변환기만 변경 | 해당 영역의 게이트만 돌린다 (`AGENTS.md`) |
+| Adding a feature | Add its scenario to `azahar_launcher_test.ps1`. |
+| Hardware available, normal work | Build and run only the new scenario, then check on hardware. If you changed shared code (`ui.c`, `main.c`, `sdfiles.c`), add the affected features to the hardware checklist. |
+| Hardware available, after a large change | Run the full scenario set when asked, then check on hardware. |
+| No hardware, engine change | Run `azahar_test.sh` and the full launcher scenario set. If touch, the frame loop, the camera, or performance is affected, write `실기 확인 필요` in the PR body and merge after a hardware result. |
+| Before a release | Run the full scenario set once and check on hardware. |
+| Site or converter only | Run that area's gate (`AGENTS.md`, `docs/agents/docs-sync.md`). |
 
-PR 본문에는 돌린 것과 돌리지 않은 것을 함께 적는다.
+Record both what you ran and what you did not run in the PR body.
 
-## 5. 실기 테스트
+## 5. Real-device test
 
-1. 만든 `.cia`를 SD 카드에 복사하거나, 오프라인 변환기(Windows GUI·Linux·macOS)의 **[3DS로 보내기]** 로 같은 공유기에 보낸다
-2. 3DS에서 FBI → SD → 파일 선택 → Install CIA (QR로 보냈으면 FBI가 바로 설치한다)
-3. HOME 메뉴에서 실행, FPS·사운드·조작 확인
-4. 아래 화면 Diagnostics에서 코어 시간·메모리 확인 가능
+1. Copy the `.cia` to the SD card, or send it from the offline converter's **[Send to 3DS]** on the same network.
+2. On the 3DS, open FBI → SD → pick the file → Install CIA. A QR sent to FBI installs directly.
+3. Start it from the HOME menu and check FPS, sound, and controls.
+4. The Diagnostics screen on the bottom shows core time and memory.
 
-런처 수신을 고쳤으면 다음도 확인하고 결과를 관련 이슈 코멘트에 남긴다:
+After changing launcher receive, also record these in the related issue:
 
-- 카메라 인식: QR을 읽은 거리, 걸린 시간, 실패 횟수 (주소 1개와 6개)
-- SD 쓰기와 전송 속도: 화면의 KB/s, 끊김, 받은 파일의 해시
-- HOME과 슬립: 카메라 화면과 전송 중에 눌렀을 때의 안내, 복귀 뒤 재시도
-- 공간 부족: 받기 전에 거부하는지, 기존 게임이 그대로인지
+- Camera recognition: distance, time, failure count for one address and for six addresses.
+- SD write and transfer: KB/s on screen, stalls, hash of the received file.
+- HOME and sleep: messages while the camera or transfer is active, and retry after returning.
+- Low space: rejection before receiving, and whether existing games survive.
 
-보내기 조건: PC와 3DS가 같은 공유기에 있어야 한다. 방화벽이 물으면 허용하고 VPN이 켜져 있으면 실제 LAN 주소를 고른다. 3DS는 2.4GHz Wi-Fi만 된다. CIA는 CIA끼리, 팩은 팩끼리 2~6개 만들었으면 [3DS로 보내기]에서 골라 QR 하나로 보낸다. CIA와 팩은 한 배치에 섞을 수 없다.
+Send conditions: the PC and 3DS must be on the same router. Allow the converter through the firewall; with a VPN on, pick the real LAN address. The 3DS connects to 2.4 GHz Wi-Fi only. Build 2 to 6 CIAs or 2 to 6 packs and send them with one QR; CIA and pack files cannot be mixed in one batch.
 
-## 6. 게임 DB 갱신
+## 6. Game database
 
-MAME `src/mame/snk/neogeo.cpp`를 받아서:
+Download MAME's `src/mame/snk/neogeo.cpp`, then:
 
 ```sh
-py scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json
+python3 scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json
+python3 scripts/gen_site_games.py
+python3 scripts/gen_site_series.py
 ```
 
-## 7. 릴리스 (웹 + 오프라인 3종)
+Update `site/llms.txt` if the romset counts or series links change, then run `bash scripts/site_gate.sh`. The pairing rules and shared-file warning are in [docs/agents/docs-sync.md](agents/docs-sync.md).
 
-릴리스는 두 산출물이다: 웹 변환기 배포(메인) + 오프라인 변환기 패키지(3종 모두 GUI + 명령줄).
+## 7. Release
 
-공통: `converter/Directory.Build.props`의 `<Version>`을 올린다 (단일 출처, AGENTS.md 버전 규칙).
-웹용 `site/vendor/conv/version.js`는 `build_wasm.sh`가 `<Version>`에서 자동 생성한다.
-`site/releases.json` 최상단에 새 항목을 넣고 `python3 scripts/gen_site_changelog.py`(사이트 패치노트)와 `python3 scripts/gen_changelog.py`(루트 `CHANGELOG.md`)를 같은 커밋에 넣는다. `scripts/site_gate.sh`가 `<Version>`·`site/releases.json`·`CHANGELOG.md`를 대조한다.
+A release has two outputs: the web converter deployment (the main release) and the offline converter packages (three platforms, each with GUI and command line).
 
-세부 내용(`d`)은 점 목록 축약형이다 (#398): 한 줄이 점 하나이고 줄바꿈으로 나눈다. 동작 변경은 `~수정/추가/표시/지원`, 사실·배경은 `~함/~됨`으로 끝내고 마침표를 쓰지 않는다. `원인:` 같은 라벨은 붙이지 않고 수치·측정 도구·재설치 조건·이슈 번호는 그대로 남긴다. 이슈 번호는 마지막 점 끝에 둔다. 영어도 같은 밀도로 명사구·과거분사로 끝낸다. 제목(`t`)은 짧은 명사구로 유지한다. 빈 점이나 `~습니다.` 종결은 `gen_site_changelog.py`의 `check_points`가 거부하므로 게이트가 실패한다.
+Version, note style, and same-commit rules are in [docs/agents/docs-sync.md](agents/docs-sync.md). The operational sequence:
 
-웹 변환기 업데이트(`site/web-updates.json`)는 릴리스와 별개다: 사용자가 체감하는 웹 변환기 변경을 넣는 커밋에서 날짜 항목에 KO/EN 한 줄씩 추가하고 `python3 scripts/gen_site_changelog.py`를 다시 돌린다. `<Version>`은 올리지 않는다 (#389).
+1. Run the launcher scenarios and a hardware check (§4).
+2. Bump `<Version>` in `converter/Directory.Build.props` and add the top `site/releases.json` entry (version, date, KO/EN bullets).
+3. Run `python3 scripts/gen_site_changelog.py` and `python3 scripts/gen_changelog.py`; commit their output with the bump.
+4. `bash scripts/site_gate.sh` must pass. It compares the top release to `<Version>` and runs `python3 scripts/gen_changelog.py --check`.
+5. Tag `v<Version>`; the tag must equal `<Version>`.
+6. Push the tag and let the Release workflow build the packages.
+7. Verify the four assets on the release page.
 
-### 7.1 웹 변환기 (Pages)
+### 7.1 Web converter (Pages)
 
-`main` 푸시 1회로 GitHub Actions(`.github/workflows/pages.yml`)가 `site/`를 빌드·검증 후 Pages에 배포한다.
+A push to `main` that touches the paths listed in `.github/workflows/pages.yml` triggers it:
 
-1. 커밋 후 `main` 푸시
-2. Actions → Pages 워크플로 확인: `build`(devkitARM Docker로 `engine.elf` 빌드 +
-   emsdk로 WASM 3종 빌드 + `site/` 검증 게이트 + `conv.test.mjs`) → `deploy`
-3. https://zzcx88.github.io/neo3ds/convert.html 에서 변환 1회 확인
+1. `build` runs on Ubuntu: builds `engine.elf` in the pinned devkitARM Docker image, builds the three WASM tools with emsdk 4.0.10, runs `bash scripts/build_wasm.sh`, `bash scripts/site_gate.sh`, `node conv.test.mjs` (with `adm-zip` and `zstd-codec`), and `node --test worker/test/*.test.mjs`.
+2. `deploy` publishes `site/` to GitHub Pages.
+3. Check one conversion on https://zzcx88.github.io/neo3ds/convert.html.
 
-배포물 (`site/`, 전부 정적):
+Pull requests run `bash scripts/site_gate.sh` and the Worker tests only.
 
-**영어가 기본**(루트), 한국어는 `/ko/` (#141). 저작 원본은 한국어 `site/ko/*.html` + 게임 DB이고
-루트 7페이지는 생성물이다.
+The deployed site is static. English is the default at the root; Korean is under `/ko/` (#141). The Korean pages are the hand-written sources for `index`, `convert`, `download`, `privacy`, and `manual`; the root English versions are generated from them.
 
-- `index.html` — 소개 및 오프라인 변환기 3종 다운로드 (EN, 생성물). `ko/index.html` — 한국어 원본
-- `convert.html` — 웹 변환기 (EN, 생성물) · per-game CIA · `.neo3ds` 팩 · 배치. `ko/convert.html` — 한국어 원본
-- `download.html` — 다운로드·설치 (EN, 생성물): 런처 CIA QR·업데이트·SD 설치, 게임별 CIA 설치.
-  `ko/download.html` — 한국어 원본
-- `compat.html` — 호환 롬셋 282종 표 (EN, 생성물, JS 없이 크롤 가능). `ko/compat.html` — 한국어판
-- `privacy.html` — 사용 통계·개인정보 (EN, 생성물). `ko/privacy.html` — 한국어 원본.
-  `index.html`·`convert.html`·`download.html` 푸터에서 링크한다 (#125)
-- `manual.html` — 3DS 사용 안내: 런처·조작·아래 화면·키 설정·세이브 경로 (EN, 생성물).
-  `ko/manual.html` — 한국어 원본. 조작 표는 README와 같아야 하고 `site_gate.sh`가 대조한다 (#162)
-- `changelog.html` — 패치노트: 두 탭 (EN·KO 둘 다 생성물, CSS 전용 탭이라 JS 없음).
-  **오프라인 변환기·런처·엔진 릴리스 타임라인**이 기본 탭이고 출처는 `site/releases.json`, **웹 변환기 업데이트** 탭은 `site/web-updates.json`(날짜별 KO/EN 한 줄 요약 + 변경 목록, 최신순)이다. 웹 탭은 버전이 없으므로 버전 자리에 날짜당 한 줄 요약을 쓰고 타임라인 모양은 같다 (#389). 두 탭 모두 항목은 볼드 제목 한 줄 + 그 아래 점 목록이고 점 하나가 문장 하나다 (#398).
-  웹 변환기에서 사용자가 체감하는 변경은 그 변경을 넣는 커밋에서 웹 업데이트 항목 하나를 함께 추가한다 — 웹 전용 변경은 `<Version>`을 올리지 않는다.
-  릴리스마다 `site/releases.json` 항목 하나를 추가하고 `python3 scripts/gen_site_changelog.py`를 돌린다. 최상단 버전이 `<Version>`과 다르면 게이트 실패 (#166)
-- `series/<slug>.html` — 시리즈별 롬셋 랜딩 페이지 12종 (EN·KO 둘 다 생성물, #186). `ko/series/<slug>.html` — 한국어판.
-  시리즈 정의는 `scripts/site_series_data.py`, 게임 행은 `neogeo_games.json`에서 온다. 두 소개 페이지가 모든 시리즈를 링크해야 한다 (#198)
-- `llms.txt` — AI 검색용 요약 (손으로 쓴다). 롬셋 수·시리즈 링크가 게임 DB와 어긋나면 `scripts/check_llms_txt.py`가 실패한다 (#351)
-- `sitemap.xml`, `media/og.png`(EN 카드), `media/og-ko.png`(KO 카드), `media/favicon.svg` — 색인·공유 (#130).
-  카드 아트를 다시 만들면 `og:image` URL의 `?v=N`을 올린다 — 스크래퍼가 URL로 캐시하므로 그대로면 옛 그림이 계속 보인다 (#213)
-- `vendor/` — WASM 3종 + `engine.elf` + `neogeo_games.json` (CI가 빌드·스테이징, git 제외)
+- `index.html` — project intro and the three offline converter downloads. `ko/index.html` — Korean source.
+- `convert.html` — web converter (per-game CIA, `.neo3ds` pack, batch). `ko/convert.html` — Korean source.
+- `download.html` — launcher CIA QR, updates, SD install, per-game CIA install. `ko/download.html` — Korean source.
+- `compat.html` — the whole game database as a static, crawlable table. `ko/compat.html` — Korean version. Both generated.
+- `privacy.html` — analytics and privacy. `ko/privacy.html` — Korean source.
+- `manual.html` — 3DS manual: launcher, controls, bottom screen, key config, save paths. `ko/manual.html` — Korean source. Its control table must match the README; `site_gate.sh` compares them (#162).
+- `changelog.html` — two CSS-only tabs. The default tab is the offline converter/launcher/engine timeline from `site/releases.json`; the second tab is the web converter update log from `site/web-updates.json` (dated KO/EN summary plus bullets, newest first, no version). Both locales are generated (#389, #398).
+- `series/<slug>.html` and `ko/series/<slug>.html` — one landing page per series, generated from `scripts/site_series_data.py` and the game database (#186). Both home pages must link every series (#198).
+- `llms.txt` — hand-written summary for AI search. `scripts/check_llms_txt.py` compares its romset counts and series links with the database (#351).
+- `sitemap.xml`, `media/og.png` (EN card), `media/og-ko.png` (KO card), `media/favicon.svg` — indexing and sharing (#130). When the card art changes, bump `?v=N` in the `og:image` URL; scrapers cache by URL (#213).
+- `vendor/` — the three WASM tools, `engine.elf`, and `neogeo_games.json` (staged by CI, git-excluded).
 
-`index.html`·`convert.html`·`download.html`·`compat.html`·`manual.html`·`changelog.html`은 Umami Cloud 트래커(`data-domains="zzcx88.github.io"`)를 싣고
-변환 페이지는 `convert_start`(모드, 배치면 `batch:3-5`처럼 규모 접미), `convert_done`(게임),
-`convert_fail`(게임, `load/bios`처럼 단계/사유 — romfs 실패는 `romfs/oom`·`romfs/wasm`·
-`romfs/game-db`로 분해), `convert_save`(다운로드 클릭의 출력 모드),
-`feedback_submit`(제보 전송 1회, 속성 없음) 다섯 이벤트만 보낸다.
-게임 식별자는 공개 카탈로그의 롬셋 이름(`set`)뿐이며 zip 파일명은 보내지 않는다 (#125·#175·#189, ADR 0001).
-romfs 실패 사유 분해도 `stage` 한 속성에 접는 것이라 이벤트·속성 수는 그대로다 (#341).
+`index.html`, `convert.html`, `download.html`, `compat.html`, `manual.html`, and `changelog.html` carry the Umami Cloud tracker (`data-domains="zzcx88.github.io"`). The converter sends exactly five events:
 
-생성물은 손으로 고치지 않는다. 한국어 원본을 고치고 아래를 실행해 산출물을 같이 커밋한다:
+- `convert_start` (`mode`; batch size folded into the value as `batch:3-5`)
+- `convert_done` (`game`)
+- `convert_fail` (`game` and `stage`, e.g. `load/bios`; romfs failures split into `romfs/oom`, `romfs/wasm`, `romfs/game-db`)
+- `convert_save` (`mode`, fires on the download click, not on conversion completion)
+- `feedback_submit` (no property)
 
-```bash
-python3 scripts/gen_site_games.py    # site/games.js + compat.html (EN) + ko/compat.html
-python3 scripts/gen_site_series.py   # site/series/*.html + ko/series/*.html (출처: site_series_data.py + 게임 DB)
-python3 scripts/gen_site_changelog.py  # site/changelog.html + ko/changelog.html (출처: site/releases.json + site/web-updates.json)
-node scripts/gen_site_i18n.mjs       # site/{index,convert,download,privacy,manual}.html (EN 문자열 출처: site/app.js 의 EN 표)
-python3 scripts/gen_site_seo.py      # site/sitemap.xml
+The only game identifier is the public catalog romset name (`set`); a user's zip file name is never sent (#125, #175, #189, #341; [ADR 0001](adr/0001-web-usage-analytics.md)).
+
+Generated pages are never edited by hand. Edit the Korean source or the data, run the generators, and commit the output:
+
+```sh
+python3 scripts/gen_site_games.py
+python3 scripts/gen_site_series.py
+python3 scripts/gen_site_changelog.py
+node scripts/gen_site_i18n.mjs
+python3 scripts/gen_site_seo.py
 ```
 
-공유 카드는 `scripts/og/og.html`을 1200×630으로 렌더해 만든다 (저장소 루트에서 `python3 -m http.server` 후):
+The OG cards render `scripts/og/og.html` at 1200×630 from the repository root:
 
-```bash
-chrome --headless=new --window-size=1200,630 --screenshot=site/media/og.png \
-  "http://127.0.0.1:8099/scripts/og/og.html?lang=en"
-chrome --headless=new --window-size=1200,630 --screenshot=site/media/og-ko.png \
-  "http://127.0.0.1:8099/scripts/og/og.html?lang=ko"
+```sh
+python3 -m http.server 8099
+chrome --headless=new --window-size=1200,630 --screenshot=site/media/og.png "http://127.0.0.1:8099/scripts/og/og.html?lang=en"
+chrome --headless=new --window-size=1200,630 --screenshot=site/media/og-ko.png "http://127.0.0.1:8099/scripts/og/og.html?lang=ko"
 ```
 
-CI는 같은 생성기를 돌려 산출물이 커밋본과 같은지 확인한다 (`--check` / `git diff --exit-code`).
-`site/` 검증 게이트(`bash scripts/site_gate.sh`, PR에서도 실행): JS `node --check` · 14개 페이지 태그 균형 ·
-KO 원본의 `data-i18n` 키가 모두 `app.js` EN 표에 존재 · 루트 7페이지에 `data-i18n`/한글 잔재 0 ·
-통계 페이지 12개의 Umami 태그 존재 · `sitemap.xml`·canonical·hreflang·og:image(로케일별) 일치 ·
-패치노트 최상단 버전 = `converter/Directory.Build.props` `<Version>` · 소개 페이지 데모의 `v<Version>` ·
-`site/web-updates.json` 날짜 형식·순서와 패치노트 두 탭 구조 · 두 소개 페이지의 시리즈 링크 ·
-README 조작 표 = `manual.html` · `CHANGELOG.md` 최신 · 문구의 수치·롬셋·칩 이름 보존(`check_site_facts.py`, #347) ·
-`llms.txt` 대조(`check_llms_txt.py`, #351).
+CI runs the same generators and fails when the committed output differs.
 
-`check_site_facts.py`는 문구 윤문에서 숫자·롬셋 이름·대문자 약어·URL이 사라지면 실패한다.
-의도한 변경이면 `--allow <토큰>`으로 승인하거나, 검토한 윤문 커밋에서만 `--save`로 기준선(`scripts/site_facts_baseline.json`)을 다시 쓴다.
+`bash scripts/site_gate.sh` is the only site gate. It runs:
 
-수동 실행: Actions → Pages → Run workflow.
-로컬 재현: `bash scripts/build_wasm.sh` (전제: §1 엔진 빌드 + emsdk) 후 `site/`를 정적 서버로.
+- `node --check` on site JS and module files, plus the four site Node tests.
+- HTML tag balance for both locales of the seven root pages.
+- i18n coverage: every Korean `data-i18n` key exists in the EN table; no `data-i18n` or Korean text remains on root English pages or English series pages.
+- Umami tags on the analytics-carrying pages.
+- Home-page download links and install-page sections.
+- Series links on both home pages.
+- Generator drift for games, series, changelog, English pages, sitemap, and `CHANGELOG.md`.
+- `site/web-updates.json` dates, order, and both changelog tabs.
+- Top `site/releases.json` version equals `<Version>`; the intro demo shows `v<Version>`.
+- README control tables equal `site/manual.html` in both languages.
+- `python3 scripts/check_site_facts.py` and `python3 scripts/check_llms_txt.py`.
+- `git diff --exit-code` on all generated files.
 
-소개 페이지의 3D 모델을 바꾸면 문법 검사 외에 실제 브라우저의 그리기 검사도 돌린다 (#394).
-본체 배경이 버튼이나 화면을 가리는 문제는 문법·회전 수학 검사만으로 발견할 수 없다.
-설치물과 캡처는 `out/`에 두고 커밋하지 않는다.
+`check_site_facts.py` fails when a copy edit drops a number, romset name, uppercase acronym, or URL. Approve one intended token with `--allow <token>`, or rewrite the baseline with `--save` only in the reviewed rewrite commit (#347).
+
+Manual deployment: Actions → Pages → Run workflow. Local preview: `bash scripts/build_wasm.sh` (needs §1 engine + emsdk), then serve `site/`.
+
+The 3D intro model has a real-paint browser check (#394). Syntax and rotation-math tests cannot see a body background hiding a button or screen. Keep installs and captures under `out/`; never commit them.
 
 ```sh
 npm install --prefix out/site-browser --no-save --package-lock=false playwright@1.65.0
@@ -262,96 +289,74 @@ WIDTH=320 node scripts/test_intro_device_render.mjs
 BROWSER=chromium WIDTH=1440 node scripts/test_intro_device_render.mjs
 ```
 
-검사는 임시 로컬 서버를 직접 열고 종료하며 기본 브라우저는 데스크톱 WebKit이다.
-한·영 소개 페이지에서 회전 각도별 하단 화면과 십자키·L/R·ABXY의 실제 그리기를 확인한다.
-L/R이 상판·힌지 뒤에 놓이는 극단 각도는 이웃 부품의 가림을 분리해, 자기 본체 배경에
-가려지는 문제와 구분해서 검사한다. 사이트의 상판·힌지나 회전 범위는 바꾸지 않는다.
-**이 검사가 통과해도 실제 iPhone 확인을 대신하지 않는다.** 자동 등장과 왼쪽 위 기울기를
-포함한 직접 회전 중 가림·깜빡임, 버튼 터치를 iPhone에서 재확인하고 기종·iOS·브라우저와
-결과를 이슈에 남긴다. 실기 확인 전에는 #394를 닫거나 수정 완료로 표시하지 않는다.
+The check opens and closes its own local server. The default browser is desktop WebKit. It checks both locales at several rotation angles, including the bottom screen and the cross, L/R, and ABXY paint. L/R at extreme angles behind the top shell and hinge is checked separately from a body background occlusion. Do not change the top shell, hinge, or rotation range to make the check pass. **Passing does not replace a real iPhone check**: after changing the demo, recheck auto-entrance, the initial tilt, occlusion/flicker during manual rotation, and button taps on an iPhone, then record the model, iOS, browser, and result in the issue. #394 is closed; reopen or file a new issue if a real-device problem remains.
 
-검색 노출 기준선은 `python3 scripts/seo_baseline.py`로 배포 전후를 같은 형식으로 남긴다 (#377).
-네 랜딩 URL(`/`, `/ko/`, `/convert.html`, `/ko/convert.html`)의 HTTP 상태와 title·description·
-canonical·hreflang·JSON-LD, `sitemap.xml` 포함 여부를 JSON으로 출력하고 하나라도 어긋나면
-종료 코드 1이다. 네트워크가 필요하므로 `site_gate.sh`에는 넣지 않는다. Search Console·Umami
-값은 계정이 필요하므로 `docs/SEO-BASELINE.md`에 사람이 적는다.
+Search baseline: `python3 scripts/seo_baseline.py` records the four landing URLs (`/`, `/ko/`, `/convert.html`, `/ko/convert.html`) in the same JSON format before and after a deploy (#377). It checks HTTP status, title, description, canonical, hreflang, JSON-LD, and sitemap membership, and exits 1 on a mismatch. It needs the network, so it is not part of `site_gate.sh`. Search Console and Umami values require an account and are written by a person in [docs/SEO-BASELINE.md](SEO-BASELINE.md).
 
-### 7.2 오프라인 변환기 패키지 (3종 GUI + 명령줄)
+### 7.2 Offline converter package (three platforms, GUI and CLI)
 
-태그(`v1.2.3`) 푸시로 GitHub Actions(`.github/workflows/build-release.yml`)가 3종 패키지를 만들고
-GitHub Release에 올린다 (#55에서 복원, #102에서 GUI 동봉).
+Pushing a tag (`v1.2.3`) triggers `.github/workflows/build-release.yml`, which builds three packages and attaches them to a GitHub Release (#55 restored it, #102 added the GUI).
 
-0. `azahar_launcher_test.ps1` 전체 시나리오와 실기를 확인한다 (§4 "무엇을 언제 돌리나")
-1. `site/releases.json` 맨 위에 릴리스 항목(버전·날짜·KO/EN 불릿)을 추가하고
-   `python3 scripts/gen_site_changelog.py`와 `python3 scripts/gen_changelog.py`를 실행 — `<Version>` 범프와 **같은 커밋**에 넣는다.
-   JSON이 `<Version>`보다 뒤처지거나 루트 `CHANGELOG.md`가 낡으면 `site_gate.sh`가 실패해 Pages 배포가 막힌다 (§7.1)
-2. `<Version>` 올리기 + 태그(`v<Version>`)가 `<Version>`과 일치하는지 확인
-   (CI가 검증: 태그 ≠ `<Version>`이면 실패)
+0. Run `azahar_launcher_test.ps1` with all scenarios and check hardware (§4, "What to run and when").
+1. Add the top `site/releases.json` entry (version, date, KO/EN bullets), run `python3 scripts/gen_site_changelog.py` and `python3 scripts/gen_changelog.py`, and commit them with the `<Version>` bump. A top release behind `<Version>` or a stale `CHANGELOG.md` fails `site_gate.sh` and blocks Pages.
+2. Bump `<Version>` and make the tag (`v<Version>`) match it. CI fails when they differ.
 3. `git tag vX.Y.Z && git push origin vX.Y.Z`
-4. Actions → Release 워크플로 확인: `engine`(devkitARM Docker로 `engine.elf` 빌드) → `package-windows` + `package-unix` 매트릭스 2종
-   (windows-latest + ubuntu-latest + macos-15) → `release`(Release 생성 + 4개 파일 첨부)
-5. 릴리스 페이지에서 4개 파일 확인
+4. Watch Actions → Release: `engine` builds `engine.elf` in the devkitARM Docker image → `package-windows` and the `package-unix` matrix (ubuntu-latest and macos-15) → `release` creates the GitHub Release and attaches four files.
+5. Verify all four files on the release page.
 
-산출물 (파일명 고정 — README·소개 페이지의 latest/download 링크가 깨지지 않게):
+Assets (fixed names; README and site `latest/download` links depend on them):
 
-- `neo3ds-converter.zip` — Windows GUI (exe + `tools\` + 런처 CIA)
-- `neo3ds-converter-linux-x64.zip` — Linux Desktop 단일 바이너리 (인자 없으면 창, 있으면 명령줄) + 런처 CIA
-- `neo3ds-converter-osx-arm64.zip` — macOS `.app` 번들 (폴더 안) + 런처 CIA
-- `neo3ds-launcher.cia` — 별도 첨부 (Windows에서 1회 생성, 3종에 동일 파일 주입)
+- `neo3ds-converter.zip` — Windows GUI (exe + `tools/` + launcher CIA)
+- `neo3ds-converter-linux-x64.zip` — Linux Desktop single binary (window without arguments, CLI with them) + launcher CIA
+- `neo3ds-converter-osx-arm64.zip` — macOS `.app` bundle + launcher CIA
+- `neo3ds-launcher.cia` — separate asset, built once on Windows and injected into all three packages
 
-macOS `.app`은 macOS 러너에서 ad-hoc 서명(`codesign --force --deep --sign -`) 후 `ditto`로 재압축한다 (#164).
-공증은 하지 않으므로 첫 실행 경고 대응은 README를 따른다.
-Unix zip의 변환기·`makerom`·`bannertool`(평면·rid 사본)은 0755여야 한다 — 압축을 풀면 바로 실행되어야 하고
-변환기의 chmod는 읽기 전용 미디어 폴백일 뿐이다 (#179). CI가 `bash scripts/check_zip_modes.sh <zip> <runtime>`로
-패키징 직후와 macOS `ditto` 재압축 후 두 번 검사한다(로컬에서도 같은 명령으로 확인 가능).
+The macOS `.app` is ad-hoc signed on the macOS runner (`codesign --force --deep --sign -`) and re-zipped with `ditto` (#164). It is not notarized; first-run guidance is in the README.
 
-Windows 도구는 최신 릴리스 zip에서 부트스트랩한다(최초 1회는 수동 배치, §2).
-Linux·macOS 도구는 CI가 `scripts/build_unix_tools.sh`로 소스에서 빌드한다(upstream 태그 고정).
+Unix zip entries for the converter, `makerom`, and `bannertool` (flat and RID copies) must be 0755 so they run after extraction. The converter's chmod path is only a read-only-media fallback (#179). CI runs `bash scripts/check_zip_modes.sh <zip> <runtime>` after packaging and again after the macOS `ditto` re-zip; run the same command locally when needed.
 
-미지원: Intel Mac, linux-arm64. Linux는 X11/XWayland 기본, Wayland 네이티브 미지원.
+Windows tools bootstrap from the latest release zip (first-time manual placement is in §2). Linux and macOS tools are built by CI with `scripts/build_unix_tools.sh` from pinned upstream tags.
 
-릴리스 롤백: 깨진 Release는 GitHub에서 삭제 후 `<Version>`을 올린 새 태그로 다시 낸다. 기존 태그를 덮어쓰지 않는다.
+Not supported: Intel Mac, linux-arm64. Linux uses X11/XWayland; native Wayland is unsupported.
 
-Desktop CI (`.github/workflows/desktop.yml`): `converter/**` 변경 시 3 OS 빌드 + Headless 테스트 + Core 테스트(도구 실행 권한) + no-ROM 스모크가 자동 실행된다. Windows는 WinForms 빌드와 테스트를 더하고 모든 OS에서 SkiaSharp 4.153.1 통일을 검사한다.
+Rollback: delete the broken GitHub Release, bump `<Version>`, and cut a new tag. Never overwrite an existing tag.
 
-수동 실행: Actions → Release → Run workflow (드라이런, Release 미생성. 3종 산출물은 Artifacts로 받음).
-로컬 패키징: `pwsh scripts/package_release.ps1 -Runtimes win-x64 -WithLauncher`
-(전제: §1 엔진 빌드 + §2 외부 도구 배치. Unix는 해당 OS에서 `bash scripts/build_unix_tools.sh` 먼저)
+Desktop CI (`.github/workflows/desktop.yml`) runs on `converter/**` changes: build and headless tests on all three OSes, Core tests with tool-execution permissions, a no-ROM smoke test, WinForms build/tests on Windows, and the SkiaSharp 4.153.1 unification check.
 
-### 7.3 익명 제보 Worker (Cloudflare)
+Manual run: Actions → Release → Run workflow builds the same artifacts without creating a Release (download them from Artifacts). Local packaging:
 
-소개 페이지의 문제 신고 폼은 정적 페이지에서 Cloudflare Worker(`worker/`)로 POST하고 Worker가 이 저장소에
-`needs-triage` 라벨 이슈를 만든다 (#188). 제보자는 계정이 필요 없고 zip 파일명·롬 데이터는 전송되지 않는다.
-BIOS는 파일 대신 구성 프로필(존재·읽기 실패 여부, AES/MVS 칩 이름·지역, sfix/lo 일치·불일치, mismatch 슬롯, unknown 엔트리 수, UniBIOS 감지)만 보낸다 (#202·#203).
-프라이버시 고지는 §7.1의 `privacy.html`이 담당한다 (#192).
-이슈 제목 접두사·유형·본문 라벨은 페이지 언어와 무관하게 영문이다 (#231). 신고자가 입력한 증상·게임 이름·CFW는 번역하지 않고 원문 그대로 싣는다.
+```sh
+pwsh scripts/package_release.ps1 -Runtimes win-x64 -WithLauncher
+```
 
-최초 1회:
+Prerequisites: §1 engine and §2 tools. For Unix targets, build their tools on the matching host first with `bash scripts/build_unix_tools.sh`.
+
+### 7.3 Anonymous report Worker (Cloudflare)
+
+The problem-report form on the home page POSTs to a Cloudflare Worker (`worker/`). The Worker creates a GitHub issue with `needs-triage` (#188). Reporters need no account, and zip file names and ROM data are never sent. For BIOS, it sends a configuration profile instead of a file: presence and read failure, AES/MVS chip names and region, `sfix`/`lo` `ok`/`missing`/`mismatch`, mismatch slots, unknown entry count, and UniBIOS detection (#202, #203). `privacy.html` carries the privacy notice (#192). Issue titles, types, and body labels are English regardless of page language (#231); the reporter's symptoms, game name, and CFW string are quoted verbatim.
+
+First-time setup:
 
 1. `npx wrangler login`
-2. fine-grained PAT 발급: 이 저장소만, `Issues: Read/Write`
+2. Create a fine-grained PAT for this repository only with `Issues: Read/Write`.
 3. `cd worker && npx wrangler secret put GITHUB_TOKEN`
-4. (권장) `npx wrangler kv namespace create RATE` → `worker/wrangler.toml`의 KV 주석 해제 + id 입력.
-   없으면 isolate 메모리 카운터로 대체된다(시간당 5건, 근사치)
-5. `npx wrangler deploy` → 출력된 `https://neo3ds-report.<account>.workers.dev` 확인
-6. `site/ko/index.html`의 `<meta name="neo3ds-report-endpoint" content="...">`에 그 URL을 넣고
-   `node scripts/gen_site_i18n.mjs` 실행 → 같은 커밋에 KO 원본과 EN 생성물을 함께 넣는다
-7. Pages 배포 후 소개 페이지에서 제보 1건 전송 → 이슈 생성 확인
+4. `worker/wrangler.toml` already binds a KV namespace `RATE` for the durable per-IP limit. To replace it, run `npx wrangler kv namespace create RATE` and paste the new id. Without KV the Worker would fall back to an in-memory per-isolate counter (5 per hour, approximate).
+5. `npx wrangler deploy` and note the printed `https://neo3ds-report.<account>.workers.dev`.
+6. Put that URL in the `<meta name="neo3ds-report-endpoint">` tag in `site/ko/index.html`, run `node scripts/gen_site_i18n.mjs`, and commit the Korean source with the English output.
+7. After Pages deploys, send one report from the home page and confirm the issue.
 
-운영 토큰 만료: **2027-01-28**. 만료 2주 전(2027-01-14)에 새 토큰을 발급해
-`npx wrangler secret put GITHUB_TOKEN`으로 교체하고 라이브 제보 1건 확인 후 이전 토큰을 Revoke한다.
+Production token expiry: **2027-01-28**. Issue a new token on 2027-01-14 (two weeks before), replace it with `npx wrangler secret put GITHUB_TOKEN`, verify one live report, then revoke the old token.
 
-endpoint가 비어 있으면 폼은 "지금은 제보를 받을 수 없습니다"만 표시하고 아무것도 보내지 않는다.
+An empty endpoint makes the form show only "reports are unavailable right now" and send nothing.
 
-로컬 검증:
+Local verification:
 
 ```bash
-node --test worker/test/*.test.mjs      # 검증·본문·핸들러 계약 (GitHub 호출은 스텁)
-npx wrangler dev                        # 로컬 KV/메모리 사용
+node --test worker/test/*.test.mjs      # validation, body, handler contract; GitHub calls are stubbed
+npx wrangler dev                        # local KV/memory
 curl -X POST http://127.0.0.1:8787/ -H 'Origin: http://localhost:8788' \
   -H 'Content-Type: application/json' \
   -d '{"type":"site-bug","summary":"test report","log":"","website":""}'
 ```
 
-`wrangler dev`에 실제 `GITHUB_TOKEN`을 넣으면 로컬에서 진짜 이슈가 만들어진다 —
-검증 후에는 스팸 이슈를 닫고 테스트용 토큰은 쓰지 않는다.
+With a real `GITHUB_TOKEN` in `wrangler dev`, the request creates a real issue. Close the spam issue afterwards and do not keep a test token.
