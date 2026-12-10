@@ -1,93 +1,93 @@
-# neo3ds
+# neo3ds glossary
 
-NeoGeo 롬을 3DS CIA로 바꾸는 변환기 + 3DS 엔진. 오프라인 변환기 GUI 계획(#85)에서 쓴 단계 용어(모두 완료)와, 변환·전송에서 헷갈리기 쉬운 도메인 용어를 기록한다.
+Terms for the converter and the 3DS engine. The first group records the stage names from the offline converter GUI plan (#85); all stages are complete. The rest are domain terms that are easy to confuse in conversion and transfer work. Korean in parentheses is the term users see in the Korean UI or the term used by the codebase.
 
 ## Language
 
-**P1a**:
-macOS Avalonia 스파이크. SkiaSharp 공존·.app 패키징 go/no-go 판정. 완료(#87).
-_Avoid_: 맥 스파이크, spike
+**P1a** (macOS Avalonia spike):
+Go/no-go spike for SkiaSharp coexistence and `.app` packaging on macOS. Done (#87).
+_Avoid_: Mac spike, spike
 
-**P1b**:
-Linux GUI 확인. Linux 창·CIA 생성 검증. 완료 — 1.3.0에서 Linux·macOS 창 변환기를 제공했다.
-_Avoid_: 리눅스 스파이크
+**P1b** (Linux GUI check):
+Verify the Linux window and CIA creation. Done; 1.3.0 shipped the Linux and macOS window converter.
+_Avoid_: Linux spike
 
-**P2**:
-Avalonia GUI 포팅 단계 전체. 완료. 아래 세 티켓으로 구성했다.
-_Avoid_: 포팅
+**P2** (Avalonia GUI port):
+The whole Avalonia GUI porting stage. Done. It consisted of the three tickets below.
+_Avoid_: port
 
-**P2a**:
-단일 흐름 완성. Desktop 프로젝트 신규 생성 + 출력 폴더 변경 + CIA 버튼 + 에러 대화상자. 완료.
-_Avoid_: 단일 플로우
+**P2a** (single flow):
+Complete one conversion flow: new Desktop project, output folder change, CIA button, and error dialog. Done.
+_Avoid_: single-flow ticket
 
-**P2b**:
-배치·아트·런처. 배치 변환 + 아트 선택 + 런처 CIA + 런처 팩. 완료.
-_Avoid_: 배치 티켓
+**P2b** (batch, art, launcher):
+Batch conversion, art selection, launcher CIA, and launcher pack. Done.
+_Avoid_: batch ticket
 
-**P2c**:
-언어·폰트·폴리시. KO/EN 재시작 전환 + Linux 폰트 번들(D7a) + 시각 폴리시. 완료.
-_Avoid_: 마무리 티켓
+**P2c** (language, font, polish):
+KO/EN switch without restart, Linux font bundle (D7a), and visual polish. Done.
+_Avoid_: polish ticket
 
-**Desktop**:
-Avalonia 기반 크로스플랫폼 GUI 프로젝트(`Neo3dsConverter.Desktop`). 스파이크 코드가 아닌 P2a에서 새로 작성한 구현.
-_Avoid_: 데스크톱 앱, Avalonia 앱
+**Desktop** (`Neo3dsConverter.Desktop`):
+Cross-platform Avalonia GUI project. A new implementation written for P2a, not the spike code.
+_Avoid_: desktop app, Avalonia app
 
 **Spike**:
-답을 확인하려고 임시로 쓰고 버리는 코드. main에 머지하지 않고 브랜치에 근거로 보존.
-_Avoid_: 스파이크 코드, 프로토타입
+Throwaway code written to answer a question. Not merged to `main`; kept on a branch as evidence.
+_Avoid_: spike code, prototype
 
-**롬셋 이름**:
-MAME가 정의한 게임 세트의 이름. 게임 DB의 키이며 게임 제목과 다르다.
-_Avoid_: 게임 이름, 파일명
+**Romset name** (롬셋 이름):
+The name of a game set as defined by MAME. It is the key of the game database and differs from the game title.
+_Avoid_: game name, file name
 
-**zip 이름**:
-사용자가 올린 zip 파일의 이름. 롬셋 이름과 일치하지 않을 수 있다.
-_Avoid_: 롬셋 이름, 게임 이름
+**Zip name** (zip 이름):
+The file name of the zip a user selected. It may not match the romset name.
+_Avoid_: romset name, game name
 
-**게임 제목**:
-게임 DB가 표시용으로 제공하는 이름. 롬셋 이름과 다르다.
-_Avoid_: 게임 이름
+**Game title** (게임 제목):
+The display name the game database provides. It differs from the romset name.
+_Avoid_: game name
 
-**차단**:
-업로드한 롬셋이 변환을 시작하지 못하고 거부된 상태. 변환 불가 롬셋이거나 필요한 파일이 빠진 경우.
-_Avoid_: 실패, 변환 불가
+**Blocked** (차단):
+An uploaded romset is refused before conversion starts: the set is unconvertible, or required files are missing.
+_Avoid_: failure, unconvertible
 
-**실패**:
-변환을 시작했으나 오류가 나서 끝마치지 못한 상태. 차단과 구분한다.
-_Avoid_: 차단, 에러
+**Failed** (실패):
+Conversion started but an error stopped it before completion. Distinct from blocked.
+_Avoid_: blocked, error
 
-**실기 확인**:
-구형 3DS 실기에서 동작이 확인된 롬셋. 직접 확인과 사용자 제보를 모두 포함한다.
-_Avoid_: 검증됨, 테스트됨
+**Verified on hardware** (실기 확인):
+A romset confirmed to run on an Old 3DS. Includes direct checks and user reports.
+_Avoid_: verified, tested
 
-**변환 가능**:
-게임 DB에서 변환 대상으로 분류된 롬셋. 실기 확인된 롬셋도 포함한다.
-_Avoid_: 지원, 호환
+**Convertible** (변환 가능):
+A romset the game database classifies as a conversion target. Verified romsets are included.
+_Avoid_: supported, compatible
 
-**변환 불가**:
-게임 DB에서 변환 대상이 아닌 롬셋. 필요한 파일이 빠진 업로드는 차단이지 변환 불가가 아니다.
-_Avoid_: 미지원, 차단
+**Unconvertible** (변환 불가):
+A romset the game database does not classify as a conversion target. An upload that is missing required files is blocked, not unconvertible.
+_Avoid_: unsupported, blocked
 
-**전송 배치**:
-한 번의 QR로 3DS에 보내는 2~6개 파일 묶음. 1개는 기존 단일 전송을 쓴다. CIA는 FBI가, 팩은 런처가 받는다. 6개를 넘거나 한 QR의 v12 상한을 넘으면 자동 분할 없이 거부한다.
-_Avoid_: 큐, 목록 전송
+**Transfer batch** (전송 배치):
+The 2–6 files sent to the 3DS with one QR code. A single file uses the existing one-file send. FBI receives CIAs; the launcher receives packs. More than six files, or a set beyond the v12 QR capacity, is rejected without automatic splitting.
+_Avoid_: queue, list transfer
 
-**URL 목록**:
-전송 배치의 파일 주소를 줄바꿈으로 이은 QR 내용. 끝 개행 없이 1~6개, 모두 같은 scheme·IPv4·포트·토큰을 쓴다. CIA는 짧은 인덱스 경로, 팩은 인코딩된 파일명 경로다.
-_Avoid_: 링크 목록, 주소 묶음
+**URL list** (URL 목록):
+The QR content for a transfer batch: file addresses joined by newlines, 1–6 entries, no trailing newline, all sharing the same scheme, IPv4 address, port, and token. CIAs use short index paths; packs use encoded file-name paths.
+_Avoid_: link list, address bundle
 
-**확인 화면**:
-런처가 URL 목록을 검증한 뒤 저장 전에 보여 주는 화면. 파일명·크기·여유 공간과 시작/취소를 표시한다. 1개이고 기존 파일이 없으면 생략한다.
-_Avoid_: 확인창, 검증 화면
+**Confirm screen** (확인 화면):
+The launcher screen shown after validating a URL list and before saving. It shows file names, sizes, free space, and start/cancel. Skipped for one file when no existing file would be replaced.
+_Avoid_: confirmation dialog, validation screen
 
-**배치 변환**:
-zip 여러 개를 한 번에 변환하는 실행. 결과가 2개 이상이면 배치 폴더에 모은다. 전송 배치와 다르다.
-_Avoid_: 일괄 전송, 배치(단독)
+**Batch conversion** (배치 변환):
+Converting several zips in one run. Two or more results go into a batch folder. Distinct from a transfer batch.
+_Avoid_: bulk transfer, bare batch
 
-**배치 폴더**:
-배치 변환 결과를 모으는 `neo3ds-batch-YYYYMMDD-HHMMSS` 폴더. 저장 폴더 안에 만들고 같은 초에 다시 만들면 `-2`, `-3`을 붙인다 (#404).
-_Avoid_: 출력 폴더, 결과 폴더
+**Batch folder** (배치 폴더):
+The `neo3ds-batch-YYYYMMDD-HHMMSS` folder that collects batch-conversion results. Created inside the output folder; a second run in the same second gets `-2`, `-3`, and so on (#404).
+_Avoid_: output folder, result folder
 
-**시스템**:
-게임이 시작하는 BIOS. 가정용(AES)과 아케이드(MVS) 둘 중 하나다. `neogeo.zip`에 한쪽만 있으면 그쪽으로 만들고 경고한다 (#418).
-_Avoid_: 바이오스 모드, 지역
+**System** (시스템):
+The BIOS a game starts on: home (AES) or arcade (MVS). If `neogeo.zip` contains only one, the converter builds that one and warns (#418).
+_Avoid_: BIOS mode, region
