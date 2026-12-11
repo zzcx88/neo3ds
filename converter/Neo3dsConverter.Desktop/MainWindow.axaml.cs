@@ -329,7 +329,7 @@ public partial class MainWindow : Window
 
     string OutDir()
     {
-        string dir = string.IsNullOrEmpty(OutDirBox.Text) ? DefaultOutDir() : OutDirBox.Text;
+        string dir = OutputFolder.Resolve(OutDirBox.Text);
         Directory.CreateDirectory(dir);
         return dir;
     }
