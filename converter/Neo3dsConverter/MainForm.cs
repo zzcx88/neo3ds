@@ -333,7 +333,7 @@ public sealed class MainForm : Form
 
     async Task BuildLauncherAsync()
     {
-        string dir = string.IsNullOrWhiteSpace(outBox.Text) ? OutputFolder.DefaultDir() : outBox.Text;
+        string dir = OutputFolder.Resolve(outBox.Text);
         launcherButton.Enabled = false;
         SetBuilding(true);
         try
@@ -366,7 +366,7 @@ public sealed class MainForm : Form
         job.BannerImage = BannerImage;
         job.StartMvs = systemBox.SelectedIndex switch { 1 => false, 2 => true, _ => null };
         job.Region = SelectedRegion;
-        job.OutputDir = outBox.Text;
+        job.OutputDir = OutputFolder.Resolve(outBox.Text);
         SetBuildEnabled(false);
         SetBuilding(true);
         try
@@ -400,7 +400,7 @@ public sealed class MainForm : Form
         var files = new List<string>();
         var failed = new List<FailureText.BatchFailure>();
         string title = Text;
-        string outDir = string.IsNullOrWhiteSpace(outBox.Text) ? OutputFolder.DefaultDir() : outBox.Text;
+        string outDir = OutputFolder.Resolve(outBox.Text);
         var reservedNames = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         string extension = pack ? ".neo3ds" : ".cia";
         SetBuildEnabled(false);
