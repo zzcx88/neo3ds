@@ -171,7 +171,7 @@ public sealed class MainForm : Form
 
     string? IconImage => string.IsNullOrEmpty(iconBox.Text) ? null : iconBox.Text;
     string? BannerImage => string.IsNullOrEmpty(bannerBox.Text) ? null : bannerBox.Text;
-    string CurrentTitle => string.IsNullOrWhiteSpace(titleBox.Text) ? job?.RomName.ToUpperInvariant() ?? "" : titleBox.Text.Trim();
+    string CurrentTitle => string.IsNullOrWhiteSpace(titleBox.Text) ? job?.Title ?? "" : titleBox.Text.Trim();
 
     /// <summary>Shows the HOME menu icon (2x) and banner exactly as they will be built.</summary>
     void UpdatePreview()
