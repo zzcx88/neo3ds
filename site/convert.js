@@ -20,6 +20,7 @@ import { batchFailureText, failureMessage } from './vendor/conv/messages.js';
 import { results as resultStore } from './vendor/conv/resultstore.js';
 import { resolveBios } from './vendor/conv/bioschoice.js';
 import { biosGaps } from './vendor/conv/biosinfo.js';
+import { uniqueZips } from './vendor/conv/zipset.js';
 
 const $ = (id) => document.getElementById(id);
 // #242: the launcher CIA is downloaded from download.html; old ?mode=launcher links land there.
@@ -118,7 +119,7 @@ function stashPending() {
   const error = [...new Set(failMessages), lastErrorDetail].filter(Boolean).join('\n\n');
   if (!failures.length && !log && !error) return;
   const partial = buildReport({
-    type: 'convert-fail', summary: 'pending', mode: currentMode(),
+    type: 'convert-fail', summary: 'pending', mode: runMode(),
     failures, log, error, sources: reportSources(),
     // #202: only the profile that belongs to the files on screen right now.
     bios: checkFiles === files ? checkBios : null,
@@ -209,6 +210,7 @@ function logBiosLine(row, detail) {
 
 let files = [];
 let rejectedFiles = 0; // non-zip drops ignored by ingest (#79): say so instead of nothing
+let duplicateFiles = 0; // same-name zips replaced by the last drop (#442): say so too
 let folderDropped = false; // folder drops arrive with no File entries; explain instead of silence
 let workers = [], queue = [], jobId = 0, running = false, batchT0 = 0;
 let runT0 = 0; // #152: log timestamps are relative to the run start
@@ -227,6 +229,7 @@ let resultOrder = null; // #338: display indexes after a normal batch end; `batc
 let batchStarted = false, readyIndexes = [];
 let artEditor = null;
 let runInputs = null; // #81: {files, mode} the current run started with
+let resultMode = null; // #442: mode of the run whose result is on screen (runInputs dies at finish)
 let artBusy = false; // a picture is being decoded/validated before it can be applied
 let artTitle = null, artProblem = null;
 let selectedIndex = -1; // #76 batch row currently shown in #gateArt (-1 = list)
@@ -253,6 +256,12 @@ const progressSection = $('progress'), progressH2 = $('gateProgH2');
 
 function currentMode() {
   return document.querySelector('input[name="gateMode"]:checked')?.value ?? 'cia';
+}
+
+// #442: the mode radios stay enabled during a run, so a click mid-conversion must
+// not rename the result or change its guidance. The run's own mode wins.
+function runMode() {
+  return runInputs?.mode ?? resultMode ?? currentMode();
 }
 
 function gameZips() {
@@ -1009,9 +1018,9 @@ const canSaveToDisk = () => typeof window?.showSaveFilePicker === 'function';
 
 // The save picker streams straight to the file the user picked, so the bundle
 // size is bounded by the disk, not by the browser's ~2 GiB Blob ceiling (#387).
-// Returns false when the picker could not be opened for a reason other than the
-// user closing it, so the caller can fall back to split parts; an abort is the
-// user's decision and is rethrown.
+// Returns false only when the picker cannot open here, so the caller can fall
+// back to split parts. A write failure throws (disk full, I/O error), and an
+// abort is the user's decision and is rethrown.
 async function saveBundleToDisk(entries, name, onProgress) {
   let handle;
   try {
@@ -1110,21 +1119,19 @@ async function downloadBatchZip() {
       paintBatchAll();
     };
     if (canSaveToDisk()) {
-      try {
-        await saveBundleToDisk(entries, base, onProgress);
-        if (seq !== bundleSeq) return;
+      const saved = await saveBundleToDisk(entries, base, onProgress);
+      if (seq !== bundleSeq) return;
+      if (saved) {
         logEvent('', t(`[ZIP] ${indexes.length}개 결과를 ${base}로 저장했습니다`,
           `[ZIP] Saved ${indexes.length} results into ${base}`), 'meta');
         trackSave('batch'); // #175
         return;
-      } catch (err) {
-        // Closing the dialog is the user's decision: stop, do not retry.
-        if (err?.name === 'AbortError') throw err;
-        // A picker that exists but cannot write (an older Safari, a locked
-        // folder) must still leave the user with a working download.
-        logEvent('', t(`[ZIP] 저장 창을 쓸 수 없어 나눠 받습니다 (${err?.message ?? err})`,
-          `[ZIP] Save dialog unavailable, downloading in parts (${err?.message ?? err})`), 'info');
       }
+      // #442: only a picker that cannot open here falls back. A real write
+      // failure (disk full, I/O error) is thrown and reaches the catch below, so
+      // it is reported as a failure instead of leaving partial parts behind.
+      logEvent('', t('[ZIP] 저장 창을 쓸 수 없어 나눠 받습니다',
+        '[ZIP] Save dialog unavailable, downloading in parts'), 'info');
     }
     const done = await downloadParts(splitPlan(entries), base, seq, onProgress);
     if (!done || seq !== bundleSeq) return;
@@ -1204,8 +1211,11 @@ function paintRowsScroll() {
 /* ── File intake / run button state ────────────────────────────────────── */
 function ingest(list, { folder = false } = {}) {
   const dropped = [...list];
-  files = dropped.filter((f) => f.name.toLowerCase().endsWith('.zip'));
-  rejectedFiles = dropped.length - files.length;
+  const zips = dropped.filter((f) => f.name.toLowerCase().endsWith('.zip'));
+  // #442: one file per name, or the worker's name lookup converts the same zip twice.
+  files = uniqueZips(zips);
+  rejectedFiles = dropped.length - zips.length;
+  duplicateFiles = zips.length - files.length;
   folderDropped = folder;
   if (!running) { resetOverall(); resetResults(); syncOutput(); }
   refreshRun();
@@ -1226,6 +1236,10 @@ function refreshRun() {
   if (rejectedFiles > 0) {
     notes.push(t(`zip 파일만 지원합니다 (${rejectedFiles}개 제외)`,
       `Only .zip files are supported (${rejectedFiles} ignored)`));
+  }
+  if (duplicateFiles > 0) {
+    notes.push(t(`같은 이름의 zip은 마지막 것만 사용합니다 (${duplicateFiles}개)`,
+      `Same-name zips: only the last one is used (${duplicateFiles})`));
   }
   $('gateMeta').textContent = notes.join(', ');
 
@@ -1518,6 +1532,7 @@ runBtn.addEventListener('click', () => {
   runBtn.disabled = true;
   cancelBtn.classList.remove('hidden');
   resetResults(); // #74/#143: a new run drops every previous result and download URL
+  resultMode = mode; // #442: name this run's result with the mode it started in
   // #387: park this run's results on disk before the first one arrives.
   runSeq++;
   cancelled = false;
@@ -1671,17 +1686,21 @@ function workerFailed(w, message, detail = null) {
   workers = workers.filter((x) => x !== w);
   try { w.terminate(); } catch { /* already gone */ }
   if (!running) return;
-  if (w.single || job == null) {
-    const marked = markRunningRowsFailed(t('워커 오류', 'Worker error'));
-    if (w.single) { singleFail = { code: 'crash', stage: 'worker' }; trackFail(singleRow?.set, 'worker', 'crash'); }
+  if (w.single) {
+    markRunningRowsFailed(t('워커 오류', 'Worker error'));
+    singleFail = { code: 'crash', stage: 'worker' };
+    trackFail(singleRow?.set, 'worker', 'crash');
     endOverall('error');
     finish();
-    // A batch-wide worker crash has no single row to blame: summarize every
-    // marked row with the same plain words as the list (#327).
-    if (w.single) failAlert(message, { code: 'crash', set: singleRow?.set });
-    else if (marked) { rememberFailure(message); showBatchFailures(); }
-    else failAlert(message, { code: 'crash' });
+    failAlert(message, { code: 'crash', set: singleRow?.set });
     logGameFail(-1, t(`워커 오류 (${message})`, `worker error (${message})`), rowSecs(-1));
+    return;
+  }
+  if (job == null) {
+    // #442: an idle worker holds no game. Failing a row here would blame a game
+    // this worker never touched, and finish() would end a batch the other
+    // workers are still converting. Retire it and let the pool drain.
+    logEvent('', t(`워커 오류 (${message})`, `worker error (${message})`), 'warn');
     return;
   }
   failRow(job.row, message, 'worker', 'crash');
@@ -1724,7 +1743,7 @@ function onWorkerMessage(w, m) {
     rowProgress(batch, row, m.step, m.detail);
     updateRow(row);
   } else if (m.type === 'batch-one') {
-    const name = downloadName({ ...m.stats, mode: currentMode() });
+    const name = downloadName({ ...m.stats, mode: runMode() });
     ciaSince.delete(row); // #340: the shared ticker stops on its next tick
     // #387: park the result on disk before publishing the link. Chrome caps the
     // page's total Blob size at ~2 GiB, so holding every result would make the
@@ -1765,14 +1784,16 @@ function onSingleMessage(m) {
     }
     updateOverallProgress(m);
   } else if (m.type === 'done') {
+    // #442: finish() clears runInputs, so read this run's mode before it.
+    const mode = runMode();
     completeOverall();
     finish();
     trackDone(m.stats.set);
     for (const s of PIPE_STEPS) setStep(s, 'done');
-    showDownload(m.cia, downloadName(m.stats), m.stats.mode ?? currentMode());
-    showStats(m.stats);
+    showDownload(m.cia, downloadName({ ...m.stats, mode }), mode);
+    showStats({ ...m.stats, mode });
     logSystemOverride(-1, m.stats.system);
-    logGameDone(-1, downloadName(m.stats), m.stats.ciaMB, m.stats.secs);
+    logGameDone(-1, downloadName({ ...m.stats, mode }), m.stats.ciaMB, m.stats.secs);
     if (m.stats.tiles) logEvent('   ', t(
       `타일 ${m.stats.tiles.toLocaleString()}개, 그래픽 ${m.stats.spriteRawMB}MB → ${m.stats.spritePackedMB}MB`,
       `${m.stats.tiles.toLocaleString()} tiles, graphics ${m.stats.spriteRawMB} MB → ${m.stats.spritePackedMB} MB`), 'info');
@@ -1788,7 +1809,7 @@ function onSingleMessage(m) {
 }
 
 function downloadName(stats) {
-  const mode = stats.mode ?? currentMode();
+  const mode = stats.mode ?? runMode();
   if (mode === 'pack') return `${stats.rom}.neo3ds`;
   return `${stats.rom}.cia`;
 }
@@ -1796,10 +1817,10 @@ function downloadName(stats) {
 // #143: one result block in #progress answers "what do I do now?" without
 // sending the reader back up to the form.
 function resultNote() {
-  if (wantsBatch()) return t('각 CIA를 FBI로 설치하세요.', 'Install each CIA with FBI.');
-  const mode = currentMode();
+  const mode = resultMode ?? currentMode();
   if (mode === 'pack') return t('.neo3ds 파일을 SD의 /neo3ds/games/에 복사하세요.',
     'Copy the .neo3ds file to /neo3ds/games/ on the SD card.');
+  if (wantsBatch()) return t('각 CIA를 FBI로 설치하세요.', 'Install each CIA with FBI.');
   return t('CIA를 FBI로 설치하세요.', 'Install the CIA with FBI.');
 }
 
@@ -1841,6 +1862,7 @@ function showBatchFailures() {
 
 function resetResults() {
   resultOrder = null;
+  resultMode = null;
   stopCiaTicker();
   revokeAllUrls();
   showAlert('');
@@ -1852,7 +1874,7 @@ function resetResults() {
 function showDownload(bin, name, mode = null) {
   const dl = $('gateDl');
   clearSingleLink();
-  dlMode = mode ?? currentMode();
+  dlMode = mode ?? runMode();
   const url = makeUrl(bin);
   dl.dataset.url = url;
   dl.href = url;
@@ -1863,7 +1885,7 @@ function showDownload(bin, name, mode = null) {
 
 function showStats(stats) {
   const st = $('gateResultLine');
-  const kind = (stats.mode ?? currentMode()) === 'pack' ? '.neo3ds' : 'CIA';
+  const kind = (stats.mode ?? runMode()) === 'pack' ? '.neo3ds' : 'CIA';
   st.textContent = t(
     `${kind} ${stats.ciaMB}MB, 메모리 ${stats.memMB ?? '?'}MB, 3DS 약 ${stats.totalMB}MB, ${stats.secs}초`,
     `${kind} ${stats.ciaMB}MB, memory ${stats.memMB ?? '?'}MB, 3DS ~${stats.totalMB}MB, ${stats.secs}s`,

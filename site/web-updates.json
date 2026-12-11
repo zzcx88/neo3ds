@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-12-11",
+    "items": [
+      {
+        "t": {
+          "ko": "변환 중 모드 변경과 같은 이름 zip",
+          "en": "Mid-run mode changes and same-name zips"
+        },
+        "d": {
+          "ko": "변환 중 다른 출력 모드를 눌러도 결과 파일 이름과 안내는 실행 시작 모드 유지\n같은 이름의 zip을 두 번 올리면 마지막 파일 하나만 변환\n전체 다운로드 저장이 실패하면 부분 파일 대신 실패 안내 (#442)",
+          "en": "The output mode picked when the run starts names the result and its guidance, even if another mode is selected mid-run\nA zip name dropped twice converts only the last file\nA failed full-download save reports the failure instead of falling back to parts (#442)"
+        }
+      }
+    ],
+    "summary": {
+      "ko": "변환 중 동작과 같은 이름 zip",
+      "en": "Mid-run and same-name zip fixes"
+    }
+  },
+  {
     "date": "2026-11-28",
     "items": [
       {
