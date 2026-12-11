@@ -67,6 +67,39 @@ public sealed class CiaJob
         };
     }
 
+    /// <summary>#436: the GUI loader's variant of <see cref="FromRomZip"/> that never throws.
+    /// A bad path or a zip the archiver cannot open used to escape an event handler and end the
+    /// app; here it becomes an unconvertible job, so a single pick shows the failure and a batch
+    /// counts that game as failed and keeps going. The job carries the raw detail in
+    /// <see cref="Problem"/> for the log and the coded failure when the throw site had one.</summary>
+    public static CiaJob TryFromRomZip(string romZip, string? set = null)
+    {
+        try { return FromRomZip(romZip, set); }
+        catch (Exception ex)
+        {
+            string name = "";
+            string? dir = null;
+            try
+            {
+                string full = Path.GetFullPath(romZip);
+                name = Path.GetFileNameWithoutExtension(full).ToLowerInvariant();
+                dir = Path.GetDirectoryName(full);
+            }
+            catch (Exception) { /* best effort: the job below still carries the original failure */ }
+            return new CiaJob
+            {
+                RomZip = romZip,
+                BiosZip = null,
+                RomName = name,
+                Game = null,
+                Problem = ex.Message,
+                Failure = ex as ConverterException,
+                Title = name.Length > 0 ? GameDb.Find(name)?.Title ?? name.ToUpperInvariant() : "",
+                OutputDir = dir ?? OutputFolder.DefaultDir(),
+            };
+        }
+    }
+
     /// <summary>Zips a romset's chips may come from: its own, its parent's, and the zip named after the parent.</summary>
     public static string[] ZipsFor(MameGame g, string dir, string zipName) =>
         ZipsFor(g, Path.Combine(dir, zipName + ".zip"));
