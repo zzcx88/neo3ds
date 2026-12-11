@@ -1678,17 +1678,21 @@ function workerFailed(w, message, detail = null) {
   workers = workers.filter((x) => x !== w);
   try { w.terminate(); } catch { /* already gone */ }
   if (!running) return;
-  if (w.single || job == null) {
-    const marked = markRunningRowsFailed(t('워커 오류', 'Worker error'));
-    if (w.single) { singleFail = { code: 'crash', stage: 'worker' }; trackFail(singleRow?.set, 'worker', 'crash'); }
+  if (w.single) {
+    markRunningRowsFailed(t('워커 오류', 'Worker error'));
+    singleFail = { code: 'crash', stage: 'worker' };
+    trackFail(singleRow?.set, 'worker', 'crash');
     endOverall('error');
     finish();
-    // A batch-wide worker crash has no single row to blame: summarize every
-    // marked row with the same plain words as the list (#327).
-    if (w.single) failAlert(message, { code: 'crash', set: singleRow?.set });
-    else if (marked) { rememberFailure(message); showBatchFailures(); }
-    else failAlert(message, { code: 'crash' });
+    failAlert(message, { code: 'crash', set: singleRow?.set });
     logGameFail(-1, t(`워커 오류 (${message})`, `worker error (${message})`), rowSecs(-1));
+    return;
+  }
+  if (job == null) {
+    // #442: an idle worker holds no game. Failing a row here would blame a game
+    // this worker never touched, and finish() would end a batch the other
+    // workers are still converting. Retire it and let the pool drain.
+    logEvent('', t(`워커 오류 (${message})`, `worker error (${message})`), 'warn');
     return;
   }
   failRow(job.row, message, 'worker', 'crash');
