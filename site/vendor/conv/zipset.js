@@ -127,7 +127,7 @@ export class ZipFile {
     this.byName = new Map(entries.map((e) => [e.name, e]));
     this.cache = new Map();
     this.limits = limitsOf(limits);
-    this.bytes = 0; // inflated bytes held by the cache, checked against totalBytes
+    this.bytes = 0; // bytes reserved by read(): cached entries plus in-flight reads
   }
 
   static async open(source, limits = ZIP_LIMITS) {
@@ -149,28 +149,38 @@ export class ZipFile {
     if (e.flags & 1) throw zipError(this.zipName, `${path}: encrypted entries are not supported`);
     if (e.usize > this.limits.entryBytes) throw zipError(this.zipName, `${path}: entry is too large`);
     if (this.bytes + e.usize > this.limits.totalBytes) throw zipError(this.zipName, 'uncompressed data is too large');
-    const lh = await this.source.read(e.localOffset, 30);
-    const dv = new DataView(lh.buffer, lh.byteOffset, lh.length);
-    if (lh.length < 30 || dv.getUint32(0, true) !== SIG_LOCAL)
-      throw zipError(this.zipName, `${path}: local header is corrupt`);
-    const start = e.localOffset + 30 + dv.getUint16(26, true) + dv.getUint16(28, true);
-    if (start + e.csize > this.source.size) throw zipError(this.zipName, `${path}: data is truncated`);
-    const raw = await this.source.read(start, e.csize);
-    let out;
+    // #442: reserve before the first await. Two concurrent reads used to pass the
+    // cap check before either counted its bytes, so both inflated past the limit.
+    this.bytes += e.usize;
+    let cached = false;
     try {
-      if (e.method === 0) out = raw.slice();
-      // The declared usize can be forged, so inflate into exactly that buffer:
-      // a stream that expands past it fails instead of growing the heap.
-      else if (e.method === 8) out = inflateSync(raw, { out: new Uint8Array(e.usize) });
-      else throw zipError(this.zipName, `${path}: unsupported compression method ${e.method}`);
-    } catch (err) {
-      if (err?.code === 'zip-corrupt') throw err;
-      throw zipError(this.zipName, `${path}: ${String(err?.message ?? err)}`);
+      const lh = await this.source.read(e.localOffset, 30);
+      const dv = new DataView(lh.buffer, lh.byteOffset, lh.length);
+      if (lh.length < 30 || dv.getUint32(0, true) !== SIG_LOCAL)
+        throw zipError(this.zipName, `${path}: local header is corrupt`);
+      const start = e.localOffset + 30 + dv.getUint16(26, true) + dv.getUint16(28, true);
+      if (start + e.csize > this.source.size) throw zipError(this.zipName, `${path}: data is truncated`);
+      const raw = await this.source.read(start, e.csize);
+      let out;
+      try {
+        if (e.method === 0) out = raw.slice();
+        // The declared usize can be forged, so inflate into exactly that buffer:
+        // a stream that expands past it fails instead of growing the heap.
+        else if (e.method === 8) out = inflateSync(raw, { out: new Uint8Array(e.usize) });
+        else throw zipError(this.zipName, `${path}: unsupported compression method ${e.method}`);
+      } catch (err) {
+        if (err?.code === 'zip-corrupt') throw err;
+        throw zipError(this.zipName, `${path}: ${String(err?.message ?? err)}`);
+      }
+      if (out.length !== e.usize) throw zipError(this.zipName, `${path}: size mismatch`);
+      this.cache.set(path, out);
+      cached = true;
+      return out;
+    } finally {
+      // A read that never reached the cache releases its reservation, so a later
+      // entry can still use the budget (#442).
+      if (!cached) this.bytes -= e.usize;
     }
-    if (out.length !== e.usize) throw zipError(this.zipName, `${path}: size mismatch`);
-    this.cache.set(path, out);
-    this.bytes += out.length;
-    return out;
   }
 }
 
@@ -276,9 +286,15 @@ export class BiosSet {
     let zip;
     try { zip = await openZipIndex(pathOrFile); }
     catch (err) { throw biosFailure(err); }
-    try {
-      await Promise.all(zip.meta().filter((e) => e.usize > 0).map((e) => zip.read(e.name)));
-    } catch (err) { throw biosFailure(err); }
+    const loaded = await Promise.allSettled(zip.meta().filter((e) => e.usize > 0).map((e) => zip.read(e.name)));
+    const failed = loaded.find((r) => r.status === 'rejected');
+    if (failed) {
+      // One bad chip aborts the BIOS. Wait for every read (allSettled), then drop
+      // the cache so a failed open does not keep the inflated zip in memory (#442).
+      zip.cache.clear();
+      zip.bytes = 0;
+      throw biosFailure(failed.reason);
+    }
     return new BiosSet(zip);
   }
 

@@ -252,6 +252,25 @@ await t('zipset/caps-stop-bombs-before-inflating', async () => {
   if (code !== 'zip-corrupt') throw new Error('total cap: ' + code);
 });
 
+// #442: the cap check and the increment used to sit on either side of an await,
+// so two concurrent reads both passed the cap before either counted its bytes.
+// Bytes must be reserved before the await (and released when a read fails).
+await t('zipset/concurrent-reads-reserve-total-bytes', async () => {
+  const { zipSync } = await import('./fflate.js');
+  const { openZipIndex } = await import('./zipset.js');
+  const body = noise(2048, 61);
+  const zip = zipSync({ 'a.bin': body, 'b.bin': body });
+  // bytesSource keeps read() synchronous; each z.read() still yields at its first
+  // await, which is the window the two calls used to share.
+  const z = await openZipIndex({ name: 'parallel.zip', bytes: zip }, { totalBytes: 3000 });
+  const results = await Promise.allSettled([z.read('a.bin'), z.read('b.bin')]);
+  const ok = results.filter((r) => r.status === 'fulfilled').length;
+  if (ok !== 1) throw new Error(`${ok} reads passed the 3000 byte cap`);
+  const rejected = results.find((r) => r.status === 'rejected');
+  if (rejected.reason?.code !== 'zip-corrupt') throw new Error('reason: ' + rejected.reason?.code);
+  if (z.bytes !== 2048) throw new Error('reserved bytes: ' + z.bytes);
+});
+
 await t('zipset/truncated-zip-throws', async () => {
   const { zipSync } = await import('./fflate.js');
   const { RomSet } = await import('./zipset.js');
