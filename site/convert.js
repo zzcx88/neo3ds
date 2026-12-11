@@ -229,6 +229,7 @@ let resultOrder = null; // #338: display indexes after a normal batch end; `batc
 let batchStarted = false, readyIndexes = [];
 let artEditor = null;
 let runInputs = null; // #81: {files, mode} the current run started with
+let resultMode = null; // #442: mode of the run whose result is on screen (runInputs dies at finish)
 let artBusy = false; // a picture is being decoded/validated before it can be applied
 let artTitle = null, artProblem = null;
 let selectedIndex = -1; // #76 batch row currently shown in #gateArt (-1 = list)
@@ -255,6 +256,12 @@ const progressSection = $('progress'), progressH2 = $('gateProgH2');
 
 function currentMode() {
   return document.querySelector('input[name="gateMode"]:checked')?.value ?? 'cia';
+}
+
+// #442: the mode radios stay enabled during a run, so a click mid-conversion must
+// not rename the result or change its guidance. The run's own mode wins.
+function runMode() {
+  return runInputs?.mode ?? resultMode ?? currentMode();
 }
 
 function gameZips() {
@@ -1525,6 +1532,7 @@ runBtn.addEventListener('click', () => {
   runBtn.disabled = true;
   cancelBtn.classList.remove('hidden');
   resetResults(); // #74/#143: a new run drops every previous result and download URL
+  resultMode = mode; // #442: name this run's result with the mode it started in
   // #387: park this run's results on disk before the first one arrives.
   runSeq++;
   cancelled = false;
@@ -1735,7 +1743,7 @@ function onWorkerMessage(w, m) {
     rowProgress(batch, row, m.step, m.detail);
     updateRow(row);
   } else if (m.type === 'batch-one') {
-    const name = downloadName({ ...m.stats, mode: currentMode() });
+    const name = downloadName({ ...m.stats, mode: runMode() });
     ciaSince.delete(row); // #340: the shared ticker stops on its next tick
     // #387: park the result on disk before publishing the link. Chrome caps the
     // page's total Blob size at ~2 GiB, so holding every result would make the
@@ -1776,12 +1784,14 @@ function onSingleMessage(m) {
     }
     updateOverallProgress(m);
   } else if (m.type === 'done') {
+    // #442: finish() clears runInputs, so read this run's mode before it.
+    const mode = runMode();
     completeOverall();
     finish();
     trackDone(m.stats.set);
     for (const s of PIPE_STEPS) setStep(s, 'done');
-    showDownload(m.cia, downloadName(m.stats), m.stats.mode ?? currentMode());
-    showStats(m.stats);
+    showDownload(m.cia, downloadName({ ...m.stats, mode }), mode);
+    showStats({ ...m.stats, mode });
     logSystemOverride(-1, m.stats.system);
     logGameDone(-1, downloadName(m.stats), m.stats.ciaMB, m.stats.secs);
     if (m.stats.tiles) logEvent('   ', t(
@@ -1799,7 +1809,7 @@ function onSingleMessage(m) {
 }
 
 function downloadName(stats) {
-  const mode = stats.mode ?? currentMode();
+  const mode = stats.mode ?? runMode();
   if (mode === 'pack') return `${stats.rom}.neo3ds`;
   return `${stats.rom}.cia`;
 }
@@ -1807,10 +1817,10 @@ function downloadName(stats) {
 // #143: one result block in #progress answers "what do I do now?" without
 // sending the reader back up to the form.
 function resultNote() {
-  if (wantsBatch()) return t('각 CIA를 FBI로 설치하세요.', 'Install each CIA with FBI.');
-  const mode = currentMode();
+  const mode = resultMode ?? currentMode();
   if (mode === 'pack') return t('.neo3ds 파일을 SD의 /neo3ds/games/에 복사하세요.',
     'Copy the .neo3ds file to /neo3ds/games/ on the SD card.');
+  if (wantsBatch()) return t('각 CIA를 FBI로 설치하세요.', 'Install each CIA with FBI.');
   return t('CIA를 FBI로 설치하세요.', 'Install the CIA with FBI.');
 }
 
@@ -1852,6 +1862,7 @@ function showBatchFailures() {
 
 function resetResults() {
   resultOrder = null;
+  resultMode = null;
   stopCiaTicker();
   revokeAllUrls();
   showAlert('');
@@ -1863,7 +1874,7 @@ function resetResults() {
 function showDownload(bin, name, mode = null) {
   const dl = $('gateDl');
   clearSingleLink();
-  dlMode = mode ?? currentMode();
+  dlMode = mode ?? runMode();
   const url = makeUrl(bin);
   dl.dataset.url = url;
   dl.href = url;
@@ -1874,7 +1885,7 @@ function showDownload(bin, name, mode = null) {
 
 function showStats(stats) {
   const st = $('gateResultLine');
-  const kind = (stats.mode ?? currentMode()) === 'pack' ? '.neo3ds' : 'CIA';
+  const kind = (stats.mode ?? runMode()) === 'pack' ? '.neo3ds' : 'CIA';
   st.textContent = t(
     `${kind} ${stats.ciaMB}MB, 메모리 ${stats.memMB ?? '?'}MB, 3DS 약 ${stats.totalMB}MB, ${stats.secs}초`,
     `${kind} ${stats.ciaMB}MB, memory ${stats.memMB ?? '?'}MB, 3DS ~${stats.totalMB}MB, ${stats.secs}s`,
