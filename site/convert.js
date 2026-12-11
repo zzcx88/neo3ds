@@ -1112,21 +1112,19 @@ async function downloadBatchZip() {
       paintBatchAll();
     };
     if (canSaveToDisk()) {
-      try {
-        await saveBundleToDisk(entries, base, onProgress);
-        if (seq !== bundleSeq) return;
+      const saved = await saveBundleToDisk(entries, base, onProgress);
+      if (seq !== bundleSeq) return;
+      if (saved) {
         logEvent('', t(`[ZIP] ${indexes.length}개 결과를 ${base}로 저장했습니다`,
           `[ZIP] Saved ${indexes.length} results into ${base}`), 'meta');
         trackSave('batch'); // #175
         return;
-      } catch (err) {
-        // Closing the dialog is the user's decision: stop, do not retry.
-        if (err?.name === 'AbortError') throw err;
-        // A picker that exists but cannot write (an older Safari, a locked
-        // folder) must still leave the user with a working download.
-        logEvent('', t(`[ZIP] 저장 창을 쓸 수 없어 나눠 받습니다 (${err?.message ?? err})`,
-          `[ZIP] Save dialog unavailable, downloading in parts (${err?.message ?? err})`), 'info');
       }
+      // #442: only a picker that cannot open here falls back. A real write
+      // failure (disk full, I/O error) is thrown and reaches the catch below, so
+      // it is reported as a failure instead of leaving partial parts behind.
+      logEvent('', t('[ZIP] 저장 창을 쓸 수 없어 나눠 받습니다',
+        '[ZIP] Save dialog unavailable, downloading in parts'), 'info');
     }
     const done = await downloadParts(splitPlan(entries), base, seq, onProgress);
     if (!done || seq !== bundleSeq) return;
