@@ -195,6 +195,15 @@ export async function openZipIndex(pathOrFile, limits = ZIP_LIMITS) {
   return ZipFile.open(await sourceOf(pathOrFile), limits);
 }
 
+// #442: the worker looks a game up by lowercase file name (`files.find`), so a
+// name dropped twice would convert the first file twice. Keep the last drop per
+// name, so the newest file is the one that converts.
+export function uniqueZips(files) {
+  const byName = new Map();
+  for (const f of files) byName.set(f.name.toLowerCase(), f);
+  return [...byName.values()];
+}
+
 export class RomSet {
   constructor(zips) {
     // zips: ZipFile[] — index only; entry bytes are inflated by read()

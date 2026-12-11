@@ -20,6 +20,7 @@ import { batchFailureText, failureMessage } from './vendor/conv/messages.js';
 import { results as resultStore } from './vendor/conv/resultstore.js';
 import { resolveBios } from './vendor/conv/bioschoice.js';
 import { biosGaps } from './vendor/conv/biosinfo.js';
+import { uniqueZips } from './vendor/conv/zipset.js';
 
 const $ = (id) => document.getElementById(id);
 // #242: the launcher CIA is downloaded from download.html; old ?mode=launcher links land there.
@@ -209,6 +210,7 @@ function logBiosLine(row, detail) {
 
 let files = [];
 let rejectedFiles = 0; // non-zip drops ignored by ingest (#79): say so instead of nothing
+let duplicateFiles = 0; // same-name zips replaced by the last drop (#442): say so too
 let folderDropped = false; // folder drops arrive with no File entries; explain instead of silence
 let workers = [], queue = [], jobId = 0, running = false, batchT0 = 0;
 let runT0 = 0; // #152: log timestamps are relative to the run start
@@ -1204,8 +1206,11 @@ function paintRowsScroll() {
 /* ── File intake / run button state ────────────────────────────────────── */
 function ingest(list, { folder = false } = {}) {
   const dropped = [...list];
-  files = dropped.filter((f) => f.name.toLowerCase().endsWith('.zip'));
-  rejectedFiles = dropped.length - files.length;
+  const zips = dropped.filter((f) => f.name.toLowerCase().endsWith('.zip'));
+  // #442: one file per name, or the worker's name lookup converts the same zip twice.
+  files = uniqueZips(zips);
+  rejectedFiles = dropped.length - zips.length;
+  duplicateFiles = zips.length - files.length;
   folderDropped = folder;
   if (!running) { resetOverall(); resetResults(); syncOutput(); }
   refreshRun();
@@ -1226,6 +1231,10 @@ function refreshRun() {
   if (rejectedFiles > 0) {
     notes.push(t(`zip 파일만 지원합니다 (${rejectedFiles}개 제외)`,
       `Only .zip files are supported (${rejectedFiles} ignored)`));
+  }
+  if (duplicateFiles > 0) {
+    notes.push(t(`같은 이름의 zip은 마지막 것만 사용합니다 (${duplicateFiles}개)`,
+      `Same-name zips: only the last one is used (${duplicateFiles})`));
   }
   $('gateMeta').textContent = notes.join(', ');
 

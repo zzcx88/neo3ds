@@ -271,6 +271,20 @@ await t('zipset/concurrent-reads-reserve-total-bytes', async () => {
   if (z.bytes !== 2048) throw new Error('reserved bytes: ' + z.bytes);
 });
 
+// #442: the worker finds a game zip by lowercase name (`files.find`), so a name
+// dropped twice would convert the first file twice. Ingest keeps the last drop.
+await t('zipset/unique-zips-keep-one-file-per-name', async () => {
+  const { uniqueZips } = await import('./zipset.js');
+  const first = { name: 'kof98.zip', stamp: 'first' };
+  const second = { name: 'KOF98.ZIP', stamp: 'second' };
+  const bios = { name: 'neogeo.zip', stamp: 'bios' };
+  const got = uniqueZips([first, bios, second]);
+  if (got.length !== 2) throw new Error('files: ' + got.map((f) => f.name).join(','));
+  const game = got.find((f) => f.name.toLowerCase() === 'kof98.zip');
+  if (game?.stamp !== 'second') throw new Error('kept the ' + game?.stamp + ' drop');
+  if (!got.includes(bios)) throw new Error('BIOS zip dropped');
+});
+
 await t('zipset/truncated-zip-throws', async () => {
   const { zipSync } = await import('./fflate.js');
   const { RomSet } = await import('./zipset.js');
