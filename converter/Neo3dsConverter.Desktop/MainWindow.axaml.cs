@@ -229,10 +229,9 @@ public partial class MainWindow : Window
 
     /// <summary>#329: the log keeps the raw verdict next to the plain line, so a report can be
     /// reproduced while the window itself only shows the plain pair.</summary>
-    void LogCannotConvert(CiaJob job) => Log(Lang.L("변환 불가: ", "Can't convert: ") + (job.Failure != null
-        ? FailureText.LogLines(job.Failure)
-        // #436: a job TryFromRomZip built for a plain exception has no code; its raw Problem is all there is.
-        : job.Problem ?? Lang.L("neogeo.zip 없음", "no neogeo.zip")));
+    void LogCannotConvert(CiaJob job) => Log(job.Failure == null
+        ? Lang.L("변환 불가: ", "Can't convert: ") + Lang.L("neogeo.zip 없음", "no neogeo.zip")
+        : Lang.L("변환 불가: ", "Can't convert: ") + FailureText.LogLines(job.Failure));
 
     string? IconImage => string.IsNullOrEmpty(IconBox.Text) ? null : IconBox.Text;
     string? BannerImage => string.IsNullOrEmpty(BannerBox.Text) ? null : BannerBox.Text;
@@ -299,6 +298,8 @@ public partial class MainWindow : Window
 
     internal Func<string, CiaJob> CreateBatchJob { get; set; } = path => CiaJob.TryFromRomZip(path);
     internal Func<CiaJob, bool, string>? BuildBatchJob { get; set; }
+    /// <summary>#436: a test replaces this to fail one item's preparation; it runs inside the per-item try.</summary>
+    internal Func<CiaJob, string, string, HashSet<string>, string> ReserveBatchOutputName { get; set; } = OutputFolder.ReserveBatchOutputName;
 
     void LoadBatch(string[] zips)
     {
@@ -309,7 +310,8 @@ public partial class MainWindow : Window
         {
             var j = CreateBatchJob(zip);
             batch.Add(j);
-            if (j.Game == null) Log($"  ✘ {j.ProblemText}" + (j.Failure != null ? $" ({FailureText.Raw(j.Failure)})" : ""));
+            // #436: a plain exception has no code, so its raw Problem is the log's detail.
+            if (j.Game == null) Log($"  ✘ {j.ProblemText}" + (j.Failure != null ? $" ({FailureText.Raw(j.Failure)})" : j.Problem != null ? $" ({j.Problem})" : ""));
             else if (j.BiosZip == null) Log($"  ✘ {j.RomName}: " + Lang.L("같은 폴더에 neogeo.zip 없음", "no neogeo.zip in the same folder"));
             else Log($"  ✔ {j.RomName}: {j.Title}");
         }
@@ -426,7 +428,7 @@ public partial class MainWindow : Window
                 try
                 {
                     // #436: per-item preparation inside the try, so one failure counts that game failed.
-                    j.OutputName = OutputFolder.ReserveBatchOutputName(j, outDir, extension, reservedNames);
+                    j.OutputName = ReserveBatchOutputName(j, outDir, extension, reservedNames);
                     string file = await Task.Run(() => BuildBatchJob != null
                         ? BuildBatchJob(j, pack)
                         : pack ? new CiaBuilder(Log).BuildPack(j) : new CiaBuilder(Log).Build(j));

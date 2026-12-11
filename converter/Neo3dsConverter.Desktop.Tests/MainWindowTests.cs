@@ -1006,6 +1006,7 @@ public class MainWindowTests
             string message = window.LastDialog.GetVisualDescendants().OfType<TextBlock>()
                 .Single(t => t.Name == "DialogText").Text ?? "";
             Assert.False(string.IsNullOrWhiteSpace(message));
+            Assert.DoesNotContain(blocker, message); // the raw path is the log's, not the dialog's
 
             window.LastDialog.Close();
             PumpUntilVisible(() => window.FindControl<Button>("BuildButton")!.IsEnabled, 5000);
@@ -1018,7 +1019,10 @@ public class MainWindowTests
         }
     }
 
-    /// <summary>#436: one game's preparation/build failure is counted and the rest still build.</summary>
+    /// <summary>#436: one game's preparation failure is counted and the rest still build (the
+    /// seam throws inside <c>ReserveBatchOutputName</c>, which the fix moved into the per-item try).
+    /// The pre-fix window has no seam, so the injection is skipped there and this test fails on
+    /// its assertion — the batch builds every game instead of counting one failed.</summary>
     [AvaloniaFact]
     public void OneFailingBatchItemDoesNotStopTheOthers()
     {
@@ -1029,9 +1033,12 @@ public class MainWindowTests
             var window = new MainWindow();
             window.OpenFolder = _ => { };
             window.CreateBatchJob = path => StubJob(path, tmp);
+            var reserve = typeof(MainWindow).GetProperty("ReserveBatchOutputName",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            reserve?.SetValue(window, new Func<CiaJob, string, string, HashSet<string>, string>((job, _, _, _) =>
+                job.RomName == "bad" ? throw new InvalidOperationException("prepare failed") : job.RomName));
             window.BuildBatchJob = (job, _) =>
             {
-                if (job.RomName == "bad") throw new InvalidOperationException("boom");
                 string result = Path.Combine(job.OutputDir, job.OutputName + ".cia");
                 File.WriteAllText(result, job.RomZip);
                 return result;

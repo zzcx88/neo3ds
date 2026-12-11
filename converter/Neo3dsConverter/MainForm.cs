@@ -253,7 +253,8 @@ public sealed class MainForm : Form
         {
             var j = CiaJob.TryFromRomZip(zip);
             batch.Add(j);
-            if (j.Game == null) Log($"  ✘ {j.ProblemText}" + (j.Failure != null ? $" ({FailureText.Raw(j.Failure)})" : ""));
+            // #436: a plain exception has no code, so its raw Problem is the log's detail.
+            if (j.Game == null) Log($"  ✘ {j.ProblemText}" + (j.Failure != null ? $" ({FailureText.Raw(j.Failure)})" : j.Problem != null ? $" ({j.Problem})" : ""));
             else if (j.BiosZip == null) Log($"  ✘ {j.RomName}: " + L("같은 폴더에 neogeo.zip 없음", "no neogeo.zip in the same folder"));
             else Log($"  ✔ {j.RomName}: {j.Title}");
         }

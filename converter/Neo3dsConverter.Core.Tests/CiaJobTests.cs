@@ -11,7 +11,7 @@ public sealed class CiaJobTests
     /// <summary>Documents the gap TryFromRomZip covers: the old entry point throws for this path.</summary>
     [Fact]
     public void FromRomZip_ThrowsForAnInvalidPath() =>
-        Assert.ThrowsAny<Exception>(() => CiaJob.FromRomZip(InvalidPath));
+        Assert.Throws<ArgumentException>(() => CiaJob.FromRomZip(InvalidPath));
 
     [Fact]
     public void TryFromRomZip_ReturnsAnUnconvertibleJobForAnInvalidPath()
