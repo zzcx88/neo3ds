@@ -119,7 +119,7 @@ function stashPending() {
   const error = [...new Set(failMessages), lastErrorDetail].filter(Boolean).join('\n\n');
   if (!failures.length && !log && !error) return;
   const partial = buildReport({
-    type: 'convert-fail', summary: 'pending', mode: currentMode(),
+    type: 'convert-fail', summary: 'pending', mode: runMode(),
     failures, log, error, sources: reportSources(),
     // #202: only the profile that belongs to the files on screen right now.
     bios: checkFiles === files ? checkBios : null,
@@ -1018,9 +1018,9 @@ const canSaveToDisk = () => typeof window?.showSaveFilePicker === 'function';
 
 // The save picker streams straight to the file the user picked, so the bundle
 // size is bounded by the disk, not by the browser's ~2 GiB Blob ceiling (#387).
-// Returns false when the picker could not be opened for a reason other than the
-// user closing it, so the caller can fall back to split parts; an abort is the
-// user's decision and is rethrown.
+// Returns false only when the picker cannot open here, so the caller can fall
+// back to split parts. A write failure throws (disk full, I/O error), and an
+// abort is the user's decision and is rethrown.
 async function saveBundleToDisk(entries, name, onProgress) {
   let handle;
   try {
@@ -1793,7 +1793,7 @@ function onSingleMessage(m) {
     showDownload(m.cia, downloadName({ ...m.stats, mode }), mode);
     showStats({ ...m.stats, mode });
     logSystemOverride(-1, m.stats.system);
-    logGameDone(-1, downloadName(m.stats), m.stats.ciaMB, m.stats.secs);
+    logGameDone(-1, downloadName({ ...m.stats, mode }), m.stats.ciaMB, m.stats.secs);
     if (m.stats.tiles) logEvent('   ', t(
       `타일 ${m.stats.tiles.toLocaleString()}개, 그래픽 ${m.stats.spriteRawMB}MB → ${m.stats.spritePackedMB}MB`,
       `${m.stats.tiles.toLocaleString()} tiles, graphics ${m.stats.spriteRawMB} MB → ${m.stats.spritePackedMB} MB`), 'info');
