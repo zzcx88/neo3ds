@@ -1,5 +1,5 @@
 {
- "fingerprint": "3de1e6b9cd5fcf90",
+ "fingerprint": "c241d204528cca75",
  "pages": {
   "site/changelog.html": [
    "acronym:BIOS",
@@ -112,6 +112,7 @@
    "number:41",
    "number:417",
    "number:418",
+   "number:442",
    "number:45",
    "number:48",
    "number:5.5",
@@ -299,6 +300,7 @@
    "number:41",
    "number:417",
    "number:418",
+   "number:442",
    "number:45",
    "number:48",
    "number:4GB",
