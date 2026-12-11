@@ -1019,10 +1019,8 @@ public class MainWindowTests
         }
     }
 
-    /// <summary>#436: one game's preparation failure is counted and the rest still build (the
-    /// seam throws inside <c>ReserveBatchOutputName</c>, which the fix moved into the per-item try).
-    /// The pre-fix window has no seam, so the injection is skipped there and this test fails on
-    /// its assertion — the batch builds every game instead of counting one failed.</summary>
+    /// <summary>#436: one game's preparation failure is counted and the rest still build; the
+    /// seam throws inside <c>ReserveBatchOutputName</c>, which runs in the per-item try.</summary>
     [AvaloniaFact]
     public void OneFailingBatchItemDoesNotStopTheOthers()
     {
@@ -1033,10 +1031,8 @@ public class MainWindowTests
             var window = new MainWindow();
             window.OpenFolder = _ => { };
             window.CreateBatchJob = path => StubJob(path, tmp);
-            var reserve = typeof(MainWindow).GetProperty("ReserveBatchOutputName",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
-            reserve?.SetValue(window, new Func<CiaJob, string, string, HashSet<string>, string>((job, _, _, _) =>
-                job.RomName == "bad" ? throw new InvalidOperationException("prepare failed") : job.RomName));
+            window.ReserveBatchOutputName = (job, _, _, _) =>
+                job.RomName == "bad" ? throw new InvalidOperationException("prepare failed") : job.RomName;
             window.BuildBatchJob = (job, _) =>
             {
                 string result = Path.Combine(job.OutputDir, job.OutputName + ".cia");
