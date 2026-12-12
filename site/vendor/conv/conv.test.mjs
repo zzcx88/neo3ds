@@ -1095,7 +1095,7 @@ await t('bundle/plain-below-4g', async () => {
 // including a real WritableStream, because the store pipes the Blob into
 // `createWritable()` and a plain object would throw and silently fall back to
 // memory, leaving the disk path untested.
-const memoryRoot = ({ writeDelayMs = 0 } = {}) => {
+const memoryRoot = ({ writeDelayMs = 0, beforeWrite = null } = {}) => {
   const dirs = new Map();
   const dirAt = (path) => {
     if (!dirs.has(path)) dirs.set(path, { files: new Map(), gone: false });
@@ -1130,6 +1130,7 @@ const memoryRoot = ({ writeDelayMs = 0 } = {}) => {
           entry.chunks = [];
           return new WritableStream({
             async write(chunk) {
+              if (beforeWrite) await beforeWrite(chunk);
               if (writeDelayMs) await new Promise((r) => setTimeout(r, writeDelayMs));
               if (dir.gone) throw new Error(`NotFoundError: ${path}/${name} is gone`);
               entry.chunks.push(Uint8Array.from(chunk));
@@ -1191,8 +1192,9 @@ await t('resultstore/keeps-every-result-on-disk', async () => {
 await t('resultstore/serializes-begin-and-put', async () => {
   const { ResultStore } = await import('./resultstore.js');
   const store = new ResultStore({ root: memoryRoot() });
+  const opening = store.begin();
   const pending = store.put(0, new Blob([new Uint8Array([7, 7])]), 'fast.cia');
-  await store.begin();
+  await opening;
   await store.settled();
   const file = await pending;
   if (file.size !== 2) throw new Error('size ' + file.size);
@@ -1223,6 +1225,53 @@ await t('resultstore/stale-write-keeps-the-new-run-on-disk', async () => {
   if (store.mode !== 'disk') throw new Error(`new run fell back to ${store.mode}`);
   const bytes = new Uint8Array(await store.get(0).file.arrayBuffer());
   if (bytes.join(',') !== '4,2') throw new Error('new run payload ' + bytes.join(','));
+});
+
+// #441: a write queued for the cancelled run must not follow begin() into the
+// next run's directory, register itself, or cost the new run its disk backing.
+// The new directory's writes fail, so a write that went through would demote it.
+await t('resultstore/cancelled-run-write-stays-out-of-the-next-run', async () => {
+  const { ResultStore } = await import('./resultstore.js');
+  const root = {
+    async getDirectoryHandle() {
+      return {
+        async getFileHandle() {
+          return { async createWritable() { throw new Error('QuotaExceededError'); } };
+        },
+      };
+    },
+    async removeEntry() {},
+  };
+  const store = new ResultStore({ root });
+  await store.begin(); // run 1
+  const stale = store.put(0, new Blob([new Uint8Array([1])]), 'old.cia');
+  await store.begin(); // run 2 starts before the queued write runs
+  const file = await stale;
+  await store.settled();
+  if (store.get(0) !== null) throw new Error("cancelled run's write was registered");
+  if (store.mode !== 'disk') throw new Error(`new run fell back to ${store.mode}`);
+  if (file.size !== 1) throw new Error('stale put did not return the posted blob');
+});
+
+// #441: dispose() must invalidate a write that is already in flight, not just
+// bump a counter on state; otherwise the result outlives the store.
+await t('resultstore/dispose-drops-an-in-flight-write', async () => {
+  const { ResultStore } = await import('./resultstore.js');
+  let started;
+  const startedP = new Promise((r) => { started = r; });
+  let release;
+  const hold = new Promise((r) => { release = r; });
+  const store = new ResultStore({
+    root: memoryRoot({ beforeWrite: async () => { started(); await hold; } }),
+  });
+  await store.begin();
+  const pending = store.put(0, new Blob([new Uint8Array([8])]), 'late.cia');
+  await startedP; // the write has reached the disk
+  await store.dispose();
+  release();
+  await pending;
+  await store.settled();
+  if (store.get(0) !== null) throw new Error('a disposed store kept a result');
 });
 
 // No OPFS (private window, old browser, storage disabled) must degrade to the
