@@ -13,15 +13,27 @@ namespace Neo3dsConverter;
 /// </summary>
 public static class CommandLine
 {
-    /// <summary>Applies "--lang ko|en" (remembered) and returns the other arguments. An invalid
-    /// --lang stays in the arguments so Run reports it as a usage error (#438); TakeLang runs
-    /// outside Run's try/catch, so it must not throw, and a wrong value is never remembered.</summary>
-    public static string[] TakeLang(string[] args)
+    /// <summary>Applies every "--lang ko|en" (remembered, last one wins) and returns the other
+    /// arguments. An invalid --lang stays in the arguments so Run reports it as a usage error
+    /// (#438); TakeLang runs outside Run's try/catch, so it must not throw, and a wrong value is
+    /// never remembered.</summary>
+    public static string[] TakeLang(string[] args) =>
+        TakeLang(args, korean => Lang.Set(korean, remember: true));
+
+    /// <summary>The set action is a seam for tests, so they never write the user's lang.txt.</summary>
+    internal static string[] TakeLang(string[] args, Action<bool> remember)
     {
-        int li = Array.IndexOf(args, "--lang");
-        if (li < 0 || li + 1 >= args.Length || args[li + 1] is not ("ko" or "en")) return args;
-        Lang.Set(args[li + 1] == "ko", remember: true);
-        return args.Where((_, i) => i != li && i != li + 1).ToArray();
+        var rest = new List<string>(args.Length);
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--lang" && i + 1 < args.Length && args[i + 1] is "ko" or "en")
+            {
+                remember(args[++i] == "ko");
+                continue;
+            }
+            rest.Add(args[i]);
+        }
+        return rest.ToArray();
     }
 
     static string Build(CiaJob job, bool pack)

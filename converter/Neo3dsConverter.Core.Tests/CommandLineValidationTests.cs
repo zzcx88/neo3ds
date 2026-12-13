@@ -28,12 +28,7 @@ public sealed class CommandLineValidationTests
         finally { Console.SetError(previous); }
     }
 
-    // Lang's file path is private; mirror it so the test can prove an invalid --lang is not saved.
-    static string LangSettingFile =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "neo3ds", "lang.txt");
-
-    static string? ReadLangSetting() => File.Exists(LangSettingFile) ? File.ReadAllText(LangSettingFile) : null;
-
+    // Lang's file path is private; the set action seam proves an invalid --lang is never remembered.
     [Fact]
     public void ArtSheetWithoutValueIsUsageError()
     {
@@ -68,17 +63,46 @@ public sealed class CommandLineValidationTests
         Assert.Contains("--system mvss: use aes or mvs", error);
     }
 
+    [Theory]
+    [InlineData("AES", false)]
+    [InlineData("aes", false)]
+    [InlineData("MVS", true)]
+    [InlineData("mvs", true)]
+    public void SystemSetsStartMvs(string value, bool expected)
+    {
+        bool? startMvs = null;
+
+        int exit = CommandLine.Run(["mslug.zip", "--system", value], (job, _) =>
+        {
+            startMvs = job.StartMvs;
+            return "fake.cia";
+        });
+
+        Assert.Equal(0, exit);
+        Assert.Equal((bool?)expected, startMvs);
+    }
+
     [Fact]
     public void LangRejectsUnknownValueWithoutRememberingIt()
     {
-        string? before = ReadLangSetting();
-        string[] rest = CommandLine.TakeLang(["--lang", "fr"]);
+        bool remembered = false;
+        string[] rest = CommandLine.TakeLang(["--lang", "fr"], _ => remembered = true);
         var (exit, error, _) = InEnglish(() => RunCapturingError(rest));
 
         Assert.Equal(["--lang", "fr"], rest);
-        Assert.Equal(before, ReadLangSetting());
+        Assert.False(remembered);
         Assert.Equal(1, exit);
         Assert.Contains("--lang fr: use ko or en", error);
+    }
+
+    [Fact]
+    public void LangConsumesEveryValidPairAndLastOneWins()
+    {
+        bool? remembered = null;
+        string[] rest = CommandLine.TakeLang(["--lang", "ko", "--lang", "en", "game.zip"], value => remembered = value);
+
+        Assert.Equal(["game.zip"], rest);
+        Assert.False(remembered);
     }
 
     [Fact]
