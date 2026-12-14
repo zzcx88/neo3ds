@@ -74,9 +74,12 @@ export class ResultStore {
   // Keyed by row index: a re-run of the same row overwrites its file. Writes and
   // the directory swap run one at a time, so a slow disk never reorders them.
   async put(index, blob, name) {
+    const gen = this.generation; // the run that asked, captured before queueing
     const run = this.queue.then(async () => {
       await this.ready;
-      const file = await this.#write(index, blob, this.generation);
+      if (gen !== this.generation) return blob; // cancelled run: never read the new dir
+      const file = await this.#write(index, blob, gen);
+      if (gen !== this.generation) return file; // superseded mid-write: do not register
       this.state.files.set(index, { file, name });
       return file;
     });
@@ -84,11 +87,11 @@ export class ResultStore {
     return run;
   }
 
-  // `generation` is the run this write belongs to. begin() bumps it, so a write
-  // left over from the previous run must not read the new run's directory — and,
-  // more importantly, must not fall back to memory mode: one stale write would
-  // otherwise cost the whole new run its disk backing (and bring back the 2 GiB
-  // ceiling for every game after it).
+  // `generation` is the run this write belongs to. begin() and dispose() bump
+  // it, so a write left over from the previous run must not read the new run's
+  // directory — and, more importantly, must not fall back to memory mode: one
+  // stale write would otherwise cost the whole new run its disk backing (and
+  // bring back the 2 GiB ceiling for every game after it).
   async #write(index, blob, generation = this.generation) {
     const dir = this.state.dir;
     if (!dir) return blob;
@@ -133,7 +136,7 @@ export class ResultStore {
   // Leaves nothing behind: used when the tab goes away, where preparing a fresh
   // directory (begin) would be pointless.
   async dispose() {
-    this.state.generation++;
+    this.generation++;
     this.state.files.clear();
     this.state.dir = null;
     const root = await this.#root();
