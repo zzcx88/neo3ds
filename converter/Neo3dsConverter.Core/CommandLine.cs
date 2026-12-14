@@ -13,13 +13,27 @@ namespace Neo3dsConverter;
 /// </summary>
 public static class CommandLine
 {
-    /// <summary>Applies "--lang ko|en" (remembered) and returns the other arguments.</summary>
-    public static string[] TakeLang(string[] args)
+    /// <summary>Applies every "--lang ko|en" (remembered, last one wins) and returns the other
+    /// arguments. An invalid --lang stays in the arguments so Run reports it as a usage error
+    /// (#438); TakeLang runs outside Run's try/catch, so it must not throw, and a wrong value is
+    /// never remembered.</summary>
+    public static string[] TakeLang(string[] args) =>
+        TakeLang(args, korean => Lang.Set(korean, remember: true));
+
+    /// <summary>The set action is a seam for tests, so they never write the user's lang.txt.</summary>
+    internal static string[] TakeLang(string[] args, Action<bool> remember)
     {
-        int li = Array.IndexOf(args, "--lang");
-        if (li < 0 || li + 1 >= args.Length) return args;
-        Lang.Set(args[li + 1] == "ko", remember: true);
-        return args.Where((_, i) => i != li && i != li + 1).ToArray();
+        var rest = new List<string>(args.Length);
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--lang" && i + 1 < args.Length && args[i + 1] is "ko" or "en")
+            {
+                remember(args[++i] == "ko");
+                continue;
+            }
+            rest.Add(args[i]);
+        }
+        return rest.ToArray();
     }
 
     static string Build(CiaJob job, bool pack)
@@ -43,8 +57,8 @@ public static class CommandLine
     {
         try
         {
-            if (args.Any(a => a == "--help" || a == "-h")) { PrintHelp(); return 0; }
-            if (args[0] == "--art-sheet") { ArtSheet(args[1]); return 0; }
+            if (HasHelpFlag(args)) { PrintHelp(); return 0; }
+            if (args[0] == "--art-sheet") { int artIndex = 0; ArtSheet(Value(args, ref artIndex)); return 0; }
             if (args[0] == "--launcher")
             {
                 var launcher = buildLauncher(args.Length > 1 ? args[1] : defaultDir());
@@ -64,7 +78,21 @@ public static class CommandLine
                     case "--icon": icon = Path.GetFullPath(Value(args, ref i)); break;
                     case "--banner": banner = Path.GetFullPath(Value(args, ref i)); break;
                     case "--pack": pack = true; break;
-                    case "--system": startMvs = Value(args, ref i).Equals("mvs", StringComparison.OrdinalIgnoreCase); break;
+                    case "--system":
+                        startMvs = Value(args, ref i).ToLowerInvariant() switch
+                        {
+                            "aes" => false,
+                            "mvs" => true,
+                            var s => throw new ConverterException(FailureKind.Usage,
+                                Lang.L($"--system {s}: aes, mvs 중 하나를 쓰세요.", $"--system {s}: use aes or mvs")),
+                        };
+                        break;
+                    case "--lang":
+                        {
+                            string lang = Value(args, ref i);
+                            throw new ConverterException(FailureKind.Usage,
+                                Lang.L($"--lang {lang}: ko, en 중 하나를 쓰세요.", $"--lang {lang}: use ko or en"));
+                        }
                     case "--region":
                         region = Value(args, ref i).ToLowerInvariant() switch
                         {
@@ -141,11 +169,25 @@ public static class CommandLine
         }
     }
 
-    /// <summary>The value after a flag. A flag with nothing after it is a usage error like any
-    /// other, not an index crash that reads as "unknown … send a report" (#329).</summary>
+    /// <summary>#438: --help/-h counts only in a flag position, so "--title -h" is a missing
+    /// title value, not help. A value-taking flag's next argument is skipped.</summary>
+    static bool HasHelpFlag(string[] args)
+    {
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] is "--help" or "-h") return true;
+            if (args[i] is "--title" or "--set" or "--icon" or "--banner" or "--system" or "--region" or "--lang" or "--art-sheet")
+                i++;
+        }
+        return false;
+    }
+
+    /// <summary>The value after a flag. A flag with nothing after it, or followed by another
+    /// flag, is a usage error like any other, not an index crash that reads as "unknown … send a
+    /// report" (#329, #438).</summary>
     static string Value(string[] args, ref int i)
     {
-        if (i + 1 >= args.Length)
+        if (i + 1 >= args.Length || args[i + 1] == "-h" || args[i + 1].StartsWith("--", StringComparison.Ordinal))
             throw new ConverterException(FailureKind.Usage,
                 Lang.L($"{args[i]} 뒤에 값을 넣어 주세요.", $"Put a value after {args[i]}."));
         return args[++i];
