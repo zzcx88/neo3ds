@@ -252,6 +252,39 @@ await t('zipset/caps-stop-bombs-before-inflating', async () => {
   if (code !== 'zip-corrupt') throw new Error('total cap: ' + code);
 });
 
+// #442: the cap check and the increment used to sit on either side of an await,
+// so two concurrent reads both passed the cap before either counted its bytes.
+// Bytes must be reserved before the await (and released when a read fails).
+await t('zipset/concurrent-reads-reserve-total-bytes', async () => {
+  const { zipSync } = await import('./fflate.js');
+  const { openZipIndex } = await import('./zipset.js');
+  const body = noise(2048, 61);
+  const zip = zipSync({ 'a.bin': body, 'b.bin': body });
+  // bytesSource keeps read() synchronous; each z.read() still yields at its first
+  // await, which is the window the two calls used to share.
+  const z = await openZipIndex({ name: 'parallel.zip', bytes: zip }, { totalBytes: 3000 });
+  const results = await Promise.allSettled([z.read('a.bin'), z.read('b.bin')]);
+  const ok = results.filter((r) => r.status === 'fulfilled').length;
+  if (ok !== 1) throw new Error(`${ok} reads passed the 3000 byte cap`);
+  const rejected = results.find((r) => r.status === 'rejected');
+  if (rejected.reason?.code !== 'zip-corrupt') throw new Error('reason: ' + rejected.reason?.code);
+  if (z.bytes !== 2048) throw new Error('reserved bytes: ' + z.bytes);
+});
+
+// #442: the worker finds a game zip by lowercase name (`files.find`), so a name
+// dropped twice would convert the first file twice. Ingest keeps the last drop.
+await t('zipset/unique-zips-keep-one-file-per-name', async () => {
+  const { uniqueZips } = await import('./zipset.js');
+  const first = { name: 'kof98.zip', stamp: 'first' };
+  const second = { name: 'KOF98.ZIP', stamp: 'second' };
+  const bios = { name: 'neogeo.zip', stamp: 'bios' };
+  const got = uniqueZips([first, bios, second]);
+  if (got.length !== 2) throw new Error('files: ' + got.map((f) => f.name).join(','));
+  const game = got.find((f) => f.name.toLowerCase() === 'kof98.zip');
+  if (game?.stamp !== 'second') throw new Error('kept the ' + game?.stamp + ' drop');
+  if (!got.includes(bios)) throw new Error('BIOS zip dropped');
+});
+
 await t('zipset/truncated-zip-throws', async () => {
   const { zipSync } = await import('./fflate.js');
   const { RomSet } = await import('./zipset.js');
