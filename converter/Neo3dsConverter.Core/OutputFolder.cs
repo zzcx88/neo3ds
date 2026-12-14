@@ -21,6 +21,14 @@ public static class OutputFolder
         return Directory.Exists(downloads) ? downloads : Path.Combine(home, "Documents");
     }
 
+    /// <summary>
+    /// #437: the output box can be empty or only spaces, especially after someone clears it.
+    /// An empty folder path would send the result to the current directory, so a blank text
+    /// falls back to <see cref="DefaultDir"/>; anything else is used exactly as typed.
+    /// </summary>
+    public static string Resolve(string? text, string? home = null) =>
+        string.IsNullOrWhiteSpace(text) ? DefaultDir(home) : text;
+
     /// <summary>The folder the output box takes when zips are picked: the folder of the first zip by name.</summary>
     public static string ForZips(IEnumerable<string> zips) =>
         Path.GetDirectoryName(Path.GetFullPath(

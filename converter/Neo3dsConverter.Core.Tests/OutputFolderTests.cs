@@ -201,6 +201,17 @@ public sealed class OutputFolderTests : IDisposable
         Assert.Equal(Path.Combine(dir, "Downloads"), OutputFolder.DefaultDir(dir));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void BlankOutputTextFallsBackToTheDefaultFolder(string? text) =>
+        Assert.Equal(Path.Combine(dir, "Documents"), OutputFolder.Resolve(text, dir));
+
+    [Fact]
+    public void AChosenFolderIsUsedAsTyped() =>
+        Assert.Equal(Path.Combine(dir, "chosen"), OutputFolder.Resolve(Path.Combine(dir, "chosen"), dir));
+
     [Fact]
     public void BatchOutputNamesDisambiguateOnlyRepeatedRomNames()
     {
