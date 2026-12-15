@@ -82,7 +82,22 @@ export async function pickGame(db, RomSetCls, files, name, { set = null, lang = 
     }
     // Index-only open (#121): the browser reads the zip tail + central directory,
     // so judging a romset no longer inflates its chips.
-    const zips = await RomSetCls.open(zipsFor(g, files, name));
+    let zips;
+    try {
+      zips = await RomSetCls.open(zipsFor(g, files, name));
+    } catch (err) {
+      // #443: an unreadable zip is this candidate's failure, not the end of the
+      // search; keep the first verdict and try the next clone like C# PickGame.
+      const detail = String(err?.message ?? err);
+      found ??= {
+        code: 'zip-corrupt',
+        problem: L(lang,
+          `${g.name} zip을 읽지 못했습니다: ${detail}`,
+          `The ${g.name} zip could not be read: ${detail}`),
+        missing: [], mismatch: [], parent: null, versionMismatch: false,
+      };
+      continue;
+    }
     const { missing, mismatch } = zips.missingDetail(g);
     if (missing.length === 0 && mismatch.length === 0) return {
       game: g, code: null, problem: null, romset: zips,

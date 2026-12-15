@@ -88,6 +88,44 @@ await t('job/pickGame-detail-follows-the-recorded-candidate', async () => {
     throw new Error('last candidate overwrote the detail: ' + JSON.stringify(got.missing));
 });
 
+// #443: an unreadable exact zip is that candidate's verdict; the next clone
+// candidate still decides (CiaBuilder.PickGame catches and continues).
+await t('job/pickGame-corrupt-exact-tries-clone', async () => {
+  const { GameDb } = await import('./gamedb.js');
+  const { pickGame } = await import('./job.js');
+  const db = await GameDb.load(join(ROOT, 'converter/assets/neogeo_games.json'));
+  const corrupt = Object.assign(new Error('2020bb.zip: not a zip archive'), { code: 'zip-corrupt' });
+  const RomSetCls = { open: async (zips) => {
+    if (!zips.some((z) => z.name === '2020bbh.zip')) throw corrupt;
+    return { missingDetail: () => ({ missing: [], mismatch: [] }) };
+  } };
+  const got = await pickGame(db, RomSetCls,
+    [{ name: '2020bb.zip' }, { name: '2020bbh.zip' }], '2020bb');
+  if (!got.game || got.game.name !== '2020bbh')
+    throw new Error('clone not picked: ' + JSON.stringify(got));
+  if (got.code !== null || got.problem !== null || !got.romset)
+    throw new Error('clone verdict: ' + JSON.stringify(got));
+});
+
+await t('job/pickGame-all-candidates-corrupt', async () => {
+  const { GameDb } = await import('./gamedb.js');
+  const { pickGame } = await import('./job.js');
+  const db = await GameDb.load(join(ROOT, 'converter/assets/neogeo_games.json'));
+  const RomSetCls = { open: async () => {
+    throw Object.assign(new Error('2020bb.zip: not a zip archive'), { code: 'zip-corrupt' });
+  } };
+  const got = await pickGame(db, RomSetCls, [{ name: '2020bb.zip' }], '2020bb');
+  if (got.game !== null || got.code !== 'zip-corrupt')
+    throw new Error('verdict: ' + JSON.stringify(got));
+  if (typeof got.problem !== 'string' || !/could not be read/.test(got.problem))
+    throw new Error('problem: ' + JSON.stringify(got));
+  if (got.missing.length !== 0 || got.mismatch.length !== 0 ||
+      got.parent !== null || got.versionMismatch !== false || got.romset !== null)
+    throw new Error('detail: ' + JSON.stringify(got));
+  const ko = await pickGame(db, RomSetCls, [{ name: '2020bb.zip' }], '2020bb', { lang: 'ko' });
+  if (!/읽지 못했습니다/.test(ko.problem)) throw new Error('ko problem: ' + JSON.stringify(ko.problem));
+});
+
 await t('zipset/split-crc', async () => {
   const { RomSet } = await import('./zipset.js');
   const rom = await RomSet.open([
