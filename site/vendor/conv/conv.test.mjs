@@ -88,23 +88,67 @@ await t('job/pickGame-detail-follows-the-recorded-candidate', async () => {
     throw new Error('last candidate overwrote the detail: ' + JSON.stringify(got.missing));
 });
 
-// #443: an unreadable exact zip is that candidate's verdict; the next clone
-// candidate still decides (CiaBuilder.PickGame catches and continues).
-await t('job/pickGame-corrupt-exact-tries-clone', async () => {
+// #443: open behaves like RomSet — any listed zip it cannot index fails the
+// whole candidate (shared parent zips included), and only that candidate fails.
+const realRomSetLike = ({ corrupt = [], detail = () => ({ missing: [], mismatch: [] }) } = {}) => ({
+  open: async (zips) => {
+    const bad = zips.find((z) => corrupt.includes(z.name));
+    if (bad) throw Object.assign(new Error(`${bad.name}: not a zip archive`), { code: 'zip-corrupt' });
+    return { missingDetail: detail };
+  },
+});
+
+await t('job/pickGame-corrupt-exact-shared-zip-stays-zip-corrupt', async () => {
   const { GameDb } = await import('./gamedb.js');
   const { pickGame } = await import('./job.js');
   const db = await GameDb.load(join(ROOT, 'converter/assets/neogeo_games.json'));
-  const corrupt = Object.assign(new Error('2020bb.zip: not a zip archive'), { code: 'zip-corrupt' });
+  // The clone's zipsFor still includes the corrupt parent zip, so every
+  // candidate reads it and fails; the verdict stays on the exact candidate.
+  const got = await pickGame(db, realRomSetLike({ corrupt: ['2020bb.zip'] }),
+    [{ name: '2020bb.zip' }, { name: '2020bbh.zip' }], '2020bb');
+  if (got.game !== null || got.code !== 'zip-corrupt')
+    throw new Error('verdict: ' + JSON.stringify(got));
+});
+
+await t('job/pickGame-candidate-specific-failure-keeps-search', async () => {
+  const { GameDb } = await import('./gamedb.js');
+  const { pickGame } = await import('./job.js');
+  const db = await GameDb.load(join(ROOT, 'converter/assets/neogeo_games.json'));
+  const detail = (g) => (g.name === '2020bbh'
+    ? { missing: [], mismatch: [] }
+    : { missing: ['exact-chip.bin'], mismatch: [] });
+  const got = await pickGame(db, realRomSetLike({ corrupt: ['2020bba.zip'], detail }),
+    [{ name: '2020bb.zip' }, { name: '2020bba.zip' }, { name: '2020bbh.zip' }], '2020bb');
+  if (!got.game || got.game.name !== '2020bbh')
+    throw new Error('second clone not picked: ' + JSON.stringify(got));
+});
+
+await t('job/pickGame-first-verdict-survives-later-corrupt-clone', async () => {
+  const { GameDb } = await import('./gamedb.js');
+  const { pickGame } = await import('./job.js');
+  const db = await GameDb.load(join(ROOT, 'converter/assets/neogeo_games.json'));
+  const got = await pickGame(db,
+    realRomSetLike({ corrupt: ['bstarsh.zip'], detail: () => ({ missing: ['exact-chip.bin'], mismatch: [] }) }),
+    [{ name: 'bstars.zip' }, { name: 'bstarsh.zip' }], 'bstars');
+  if (got.game !== null || got.code !== 'missing')
+    throw new Error('verdict overwritten: ' + JSON.stringify(got));
+  if (JSON.stringify(got.missing) !== '["exact-chip.bin"]')
+    throw new Error('detail overwritten: ' + JSON.stringify(got));
+});
+
+await t('job/pickGame-corrupt-exact-and-missing-clone-keeps-zip-corrupt', async () => {
+  const { GameDb } = await import('./gamedb.js');
+  const { pickGame } = await import('./job.js');
+  const db = await GameDb.load(join(ROOT, 'converter/assets/neogeo_games.json'));
   const RomSetCls = { open: async (zips) => {
-    if (!zips.some((z) => z.name === '2020bbh.zip')) throw corrupt;
-    return { missingDetail: () => ({ missing: [], mismatch: [] }) };
+    if (!zips.some((z) => z.name === 'bstarsh.zip'))
+      throw Object.assign(new Error('bstars.zip: not a zip archive'), { code: 'zip-corrupt' });
+    return { missingDetail: () => ({ missing: ['clone-chip.bin'], mismatch: [] }) };
   } };
   const got = await pickGame(db, RomSetCls,
-    [{ name: '2020bb.zip' }, { name: '2020bbh.zip' }], '2020bb');
-  if (!got.game || got.game.name !== '2020bbh')
-    throw new Error('clone not picked: ' + JSON.stringify(got));
-  if (got.code !== null || got.problem !== null || !got.romset)
-    throw new Error('clone verdict: ' + JSON.stringify(got));
+    [{ name: 'bstars.zip' }, { name: 'bstarsh.zip' }], 'bstars');
+  if (got.game !== null || got.code !== 'zip-corrupt')
+    throw new Error('verdict overwritten: ' + JSON.stringify(got));
 });
 
 await t('job/pickGame-all-candidates-corrupt', async () => {
@@ -124,6 +168,45 @@ await t('job/pickGame-all-candidates-corrupt', async () => {
     throw new Error('detail: ' + JSON.stringify(got));
   const ko = await pickGame(db, RomSetCls, [{ name: '2020bb.zip' }], '2020bb', { lang: 'ko' });
   if (!/읽지 못했습니다/.test(ko.problem)) throw new Error('ko problem: ' + JSON.stringify(ko.problem));
+});
+
+await t('job/pickGame-oom-from-open-rejects', async () => {
+  const { GameDb } = await import('./gamedb.js');
+  const { pickGame } = await import('./job.js');
+  const { coded } = await import('./errors.js');
+  const db = await GameDb.load(join(ROOT, 'converter/assets/neogeo_games.json'));
+  const boom = coded('oom', 'allocation failed: 123 bytes');
+  let caught = null;
+  try {
+    await pickGame(db, { open: async () => { throw boom; } }, [{ name: '2020bb.zip' }], '2020bb');
+  } catch (err) { caught = err; }
+  if (caught !== boom || caught?.code !== 'oom')
+    throw new Error('OOM swallowed: ' + JSON.stringify({ code: caught?.code, message: caught?.message }));
+  const plainOom = new Error('out of memory');
+  let plainCaught = null;
+  try {
+    await pickGame(db, { open: async () => { throw plainOom; } }, [{ name: '2020bb.zip' }], '2020bb');
+  } catch (err) { plainCaught = err; }
+  if (plainCaught !== plainOom) throw new Error('plain OOM swallowed: ' + JSON.stringify(plainCaught));
+});
+
+await t('job/pickGame-uncoded-failure-is-zip-and-message-bounded', async () => {
+  const { GameDb } = await import('./gamedb.js');
+  const { pickGame } = await import('./job.js');
+  const db = await GameDb.load(join(ROOT, 'converter/assets/neogeo_games.json'));
+  const long = new Error('x'.repeat(300));
+  const got = await pickGame(db, { open: async () => { throw long; } },
+    [{ name: '2020bb.zip' }], '2020bb');
+  if (got.game !== null || got.code !== 'zip')
+    throw new Error('verdict: ' + JSON.stringify(got));
+  if (typeof got.problem !== 'string' || !/could not be read: x{120}$/.test(got.problem))
+    throw new Error('problem: ' + JSON.stringify(got.problem));
+  const thrown = await pickGame(db, { open: async () => { throw 'not an error'; } },
+    [{ name: '2020bb.zip' }], '2020bb');
+  if (thrown.game !== null || thrown.code !== 'zip' || !/could not be read\.$/.test(thrown.problem))
+    throw new Error('non-Error problem: ' + JSON.stringify(thrown));
+  if (/not an error/.test(thrown.problem))
+    throw new Error('non-Error detail leaked: ' + JSON.stringify(thrown.problem));
 });
 
 await t('zipset/split-crc', async () => {
