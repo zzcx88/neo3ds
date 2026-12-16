@@ -222,7 +222,6 @@ public static class CommandLine
               {exe} <game.zip> [out-dir] [옵션]   CIA 1개 생성
               {exe} <a.zip> <b.zip>... [옵션]     zip마다 CIA 1개씩 생성
               {exe} --launcher [out-dir]          neo3ds-launcher.cia 생성
-              {exe} --art-sheet sheet.png         전 롬셋 아트 덤프 (점검용)
               {exe} --help | -h                  이 도움말 출력
 
             입력: MAME 네오지오 롬셋 zip(롬셋 이름 그대로). MAME 규격(롬셋 이름·칩 CRC)과 다른 롬셋은 변환되지 않습니다.
@@ -242,7 +241,6 @@ public static class CommandLine
               {exe} <game.zip> [out-dir] [options]   build one CIA
               {exe} <a.zip> <b.zip>... [options]     build one CIA each
               {exe} --launcher [out-dir]             build neo3ds-launcher.cia
-              {exe} --art-sheet sheet.png            dump all romsets' art for checking
               {exe} --help | -h                      show this help
 
             Input: MAME Neo Geo romset zips (keep the romset names). A romset that does not match MAME's names and chip CRCs will not convert.

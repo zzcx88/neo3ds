@@ -134,4 +134,32 @@ public sealed class CommandLineValidationTests
         Assert.False(built);
         Assert.Contains("Usage:", output.ToString());
     }
+
+    // #439: --art-sheet stays as a developer check but is not offered in the help text.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void HelpDoesNotMentionArtSheet(bool korean)
+    {
+        bool built = false;
+        using var output = new StringWriter();
+        TextWriter previous = Console.Out;
+        bool saved = Lang.Korean;
+        int exit;
+        try
+        {
+            Console.SetOut(output);
+            Lang.Set(korean, remember: false);
+            exit = CommandLine.Run(["--help"], (_, _) => { built = true; return "no.cia"; });
+        }
+        finally
+        {
+            Console.SetOut(previous);
+            Lang.Set(saved, remember: false);
+        }
+
+        Assert.Equal(0, exit);
+        Assert.False(built);
+        Assert.DoesNotContain("--art-sheet", output.ToString());
+    }
 }
