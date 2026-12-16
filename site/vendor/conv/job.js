@@ -1,6 +1,7 @@
 // CiaJob selection port (converter/Neo3dsConverter.Core/CiaBuilder.cs:10-101).
 // RomName/TitleId/PickGame. Zip paths become in-memory file lists in the browser.
 import { L } from './lang.js';
+import { pickFailureCode } from './errors.js';
 // #387: one CRC32 implementation for the ZIP reader, the ZIP writer and the
 // title-ID derivation (crc32.js is the table version of the loop that used to
 // live here; the bit-wise form ran at ~65 MB/s over a whole romset bundle).
@@ -82,7 +83,25 @@ export async function pickGame(db, RomSetCls, files, name, { set = null, lang = 
     }
     // Index-only open (#121): the browser reads the zip tail + central directory,
     // so judging a romset no longer inflates its chips.
-    const zips = await RomSetCls.open(zipsFor(g, files, name));
+    let zips;
+    try {
+      zips = await RomSetCls.open(zipsFor(g, files, name));
+    } catch (err) {
+      // #443: keep the error's own code; an OOM is not a candidate verdict, so
+      // it propagates like C# catching only ConverterException. Other failures
+      // record the first verdict and let the next candidate still run.
+      const code = pickFailureCode(err);
+      if (code === 'oom') throw err;
+      const detail = err instanceof Error ? String(err.message).slice(0, 120) : '';
+      found ??= {
+        code,
+        problem: L(lang,
+          detail ? `${g.name} zip을 읽지 못했습니다: ${detail}` : `${g.name} zip을 읽지 못했습니다.`,
+          detail ? `The ${g.name} zip could not be read: ${detail}` : `The ${g.name} zip could not be read.`),
+        missing: [], mismatch: [], parent: null, versionMismatch: false,
+      };
+      continue;
+    }
     const { missing, mismatch } = zips.missingDetail(g);
     if (missing.length === 0 && mismatch.length === 0) return {
       game: g, code: null, problem: null, romset: zips,

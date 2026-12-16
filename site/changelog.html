@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog — every neo3ds release and web converter update | neo3ds</title>
-<meta name="description" content="Every neo3ds release from 1.0.0 to 1.5.0 and the web converter's dated updates (16 entries), newest first: engine, launcher and converter features and fixes.">
+<meta name="description" content="Every neo3ds release from 1.0.0 to 1.5.0 and the web converter's dated updates (17 entries), newest first: engine, launcher and converter features and fixes.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#16161C">
 <link rel="canonical" href="https://zzcx88.github.io/neo3ds/changelog.html">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="neo3ds">
 <meta property="og:title" content="neo3ds changelog | neo3ds">
-<meta property="og:description" content="Every neo3ds release from 1.0.0 to 1.5.0 and the web converter's dated updates (16 entries), newest first: engine, launcher and converter features and fixes.">
+<meta property="og:description" content="Every neo3ds release from 1.0.0 to 1.5.0 and the web converter's dated updates (17 entries), newest first: engine, launcher and converter features and fixes.">
 <meta property="og:url" content="https://zzcx88.github.io/neo3ds/changelog.html">
 <meta property="og:image" content="https://zzcx88.github.io/neo3ds/media/og.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -482,6 +482,17 @@
       <section class="changelog-sec tab-panel" id="web-updates" aria-labelledby="web-updates-h">
         <h2 class="sr-only" id="web-updates-h">Web converter updates</h2>
         <ol class="rel-list">
+      <li class="rel web-day">
+        <div class="rel-head">
+          <span class="rel-v">Unreadable zip verdicts</span>
+          <time class="rel-date" datetime="2026-12-16">2026-12-16</time>
+        </div>
+        <ul class="rel-points web-points">
+          <li>An unreadable romset zip threw an error that stopped the whole check</li>
+          <li>That candidate keeps its first verdict while the remaining candidates are still checked</li>
+          <li>Out-of-memory errors are still reported as errors rather than a verdict (<a href="https://github.com/zzcx88/neo3ds/issues/443">#443</a>)</li>
+        </ul>
+      </li>
       <li class="rel web-day">
         <div class="rel-head">
           <span class="rel-v">Mid-run and same-name zip fixes</span>

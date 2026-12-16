@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-12-16",
+    "items": [
+      {
+        "t": {
+          "ko": "읽지 못한 zip이 판정을 멈추던 문제",
+          "en": "Unreadable zips no longer stop the romset check"
+        },
+        "d": {
+          "ko": "롬셋 zip을 읽지 못하면 예외로 판정 전체가 중단되던 문제 수정\n읽지 못한 후보의 첫 판정을 남기고 다른 후보 검사 계속\n메모리 부족 오류는 판정 대신 오류로 전달 (#443)",
+          "en": "An unreadable romset zip threw an error that stopped the whole check\nThat candidate keeps its first verdict while the remaining candidates are still checked\nOut-of-memory errors are still reported as errors rather than a verdict (#443)"
+        }
+      }
+    ],
+    "summary": {
+      "ko": "읽지 못한 zip 판정 처리",
+      "en": "Unreadable zip verdicts"
+    }
+  },
+  {
     "date": "2026-12-11",
     "items": [
       {
