@@ -246,7 +246,7 @@ New 3DS에서는 CIA가 804MHz와 L2 캐시를 요청합니다. 측정값, 시�
 - 엔진: [devkitPro](https://devkitpro.org/)(devkitARM, libctru). `bash scripts/build_engine.sh` → `engine/engine.elf`
 - 웹 변환기: emsdk. `bash scripts/build_wasm.sh` → `site/vendor/` 후 `site/`를 정적 서버로
 - 오프라인 변환기: .NET 10 SDK. `dotnet build -c Release converter/Neo3dsConverter`(Windows) 또는 `converter/Neo3dsConverter.Desktop`(Linux, macOS)
-- 게임 DB 갱신: MAME `src/mame/snk/neogeo.cpp`를 받아 `py scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json`
+- 게임 DB 갱신: MAME `src/mame/snk/neogeo.cpp`를 받아 `python scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json`
 
 ## 법적 고지
 
