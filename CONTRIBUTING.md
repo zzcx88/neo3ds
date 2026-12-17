@@ -17,9 +17,10 @@ neo3ds는 NeoGeo 롬셋을 3DS CIA로 바꾸는 변환기와 3DS 엔진을 함�
 ```sh
 git pull --ff-only
 git status --short                              # 깨끗하지 않으면 새 작업을 시작하지 않는다
-git switch -c feat/<이슈번호>-<짧은설명>        # feat | fix | docs
+git switch -c feat/<이슈번호>-<짧은설명>        # feat | fix | docs (기능·다중 파일 변경 시)
 ```
 
+- 작은 문서 전용 수정이나 단일 파일 수정은 `main`에 바로 푸시해도 된다. 기능 추가와 여러 파일 변경은 브랜치와 PR을 쓴다.
 - 브랜치 하나에 이슈 하나. 이름은 `feat|fix|docs/<이슈번호>-<짧은설명>`.
 - 커밋은 gitmoji + 영역 형식: `:sparkles: site: 제보에 BIOS 구성 프로필 추가`, 본문에 `관련 이슈 #202`.
 - `Co-authored-by` 푸터는 넣지 않는다.
@@ -71,7 +72,7 @@ bash -n scripts/*.sh
 python3 -m py_compile scripts/*.py
 ```
 
-- 엔진 동작을 바꿨으면 `docs/build.md` §4 "무엇을 언제 돌리나" 기준으로 검증한다. 실기가 없으면 `bash scripts/azahar_test.sh`와 `scripts/azahar_launcher_test.ps1` 전체를 돌리고 터치·프레임 루프·카메라·성능에 영향이 있으면 PR에 `실기 확인 필요`를 적는다. 이 스크립트는 Windows 경로(`C:\devkitPro`)가 하드코딩되어 Windows 전용이다 (`docs/build.md` §4).
+- 엔진 동작을 바꿨으면 `docs/build.md` §4 "무엇을 언제 돌리나" 기준으로 검증한다. `bash scripts/azahar_test.sh`와 `scripts/azahar_launcher_test.ps1`은 Windows 경로(`C:\devkitPro`)·PowerShell을 쓰는 Windows 전용이다 (`docs/build.md` §4). 실기가 없으면 두 스크립트를 모두 돌리고 터치·프레임 루프·카메라·성능에 영향이 있으면 PR에 `실기 확인 필요`를 적는다. Windows 기기가 없어 돌릴 수 없으면 그 사실을 PR 본문에 적는다 (`docs/build.md` §4, `.github/PULL_REQUEST_TEMPLATE.md`).
 - CI가 도는 검사: `.github/workflows/desktop.yml`은 3개 OS에서 C# 빌드·테스트와 no-ROM 스모크를, `.github/workflows/pages.yml`은 PR에서 `scripts/site_gate.sh`와 Worker 테스트를 돌린다.
 - 실기 확인 없이 호환성 표를 "확인"으로 바꾸지 않는다. 미확인은 "추정"으로 표기한다.
 - 롬이 있어야 도는 검증(`scripts/azahar_test.sh`, `scripts/azahar_bench.sh`)은 로컬에서만 돌린다.

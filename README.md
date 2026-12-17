@@ -246,7 +246,7 @@ On a New 3DS the CIA asks for 804 MHz and the L2 cache. The [technical write-up]
 - Engine: [devkitPro](https://devkitpro.org/) (devkitARM, libctru). `bash scripts/build_engine.sh` → `engine/engine.elf`
 - Web converter: emsdk. `bash scripts/build_wasm.sh` → `site/vendor/`, then serve `site/` statically
 - Offline converter: .NET 10 SDK. `dotnet build -c Release converter/Neo3dsConverter` (Windows) or `converter/Neo3dsConverter.Desktop` (Linux, macOS)
-- Game DB: fetch MAME's `src/mame/snk/neogeo.cpp` and run `py scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json`
+- Game DB: fetch MAME's `src/mame/snk/neogeo.cpp` and run `python3 scripts/gen_gamedb.py neogeo.cpp converter/assets/neogeo_games.json`
 
 ## Legal
 
