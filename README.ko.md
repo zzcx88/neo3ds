@@ -1,4 +1,4 @@
-# neo3ds - NeoGeo emulator for Nintendo 3DS
+# neo3ds - Nintendo 3DS용 네오지오 에뮬레이터
 
 **구형 3DS에서도 풀 스피드로 돌아가는 네오지오 에뮬레이터입니다.** MAME 롬셋을 브라우저에서 변환해 SD 카드나 Wi-Fi로 옮기고 게임 목록에서 골라 바로 실행합니다.
 
