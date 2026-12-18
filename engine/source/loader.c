@@ -156,6 +156,9 @@ const char *loader_check_pack(const char *path, u64 length) {
 			if (e[i].size < VECTORS) goto done;
 			bios++;
 		}
+		/* loader_load converts the board fix ROM as 0x20000 bytes, and s.bin a 32-byte tile at a time. */
+		if (!strcmp(e[i].name, "sfix.bin") && e[i].size != 0x20000) goto done;
+		if (!strcmp(e[i].name, "s.bin") && (e[i].size & 31)) goto done;
 		if (!strcmp(e[i].name, "c.idx")) idx = &e[i];
 		if (!strcmp(e[i].name, "c.pak")) pak = &e[i];
 	}
@@ -226,7 +229,14 @@ static Uint8 *read_file(const char *name, Uint32 *size_out, bool required, Loade
 		if (size_out) *size_out = 0;
 		return NULL;
 	}
-	Uint8 *buf = malloc(size ? size : 1);
+	/* An empty member is a damaged file: read as absent, never from an uninitialized buffer. */
+	if (!size) {
+		close_member(f);
+		if (required) fail("empty %s", name);
+		if (size_out) *size_out = 0;
+		return NULL;
+	}
+	Uint8 *buf = malloc(size);
 	if (!buf) {
 		close_member(f);
 		fail("out of memory loading %s", name);
@@ -323,6 +333,10 @@ bool loader_load(LoaderProgress progress, Uint32 sprite_cache_bytes) {
 
 	if (!(r->cpu_m68k.p = read_file("p.bin", &r->cpu_m68k.size, true, progress))) return false;
 	if (!(r->game_sfix.p = read_file("s.bin", &r->game_sfix.size, true, progress))) return false;
+	if (r->game_sfix.size & 31) { /* convert_all_char works on 32-byte tiles */
+		fail("bad %s size", "s.bin");
+		return false;
+	}
 	if (!(r->cpu_z80.p = read_file("m1.bin", &r->cpu_z80.size, true, progress))) return false;
 	if (!(r->adpcma.p = read_file("v.bin", &r->adpcma.size, true, progress))) return false;
 	r->adpcmb.p = read_file("vb.bin", &r->adpcmb.size, false, progress);
@@ -330,6 +344,10 @@ bool loader_load(LoaderProgress progress, Uint32 sprite_cache_bytes) {
 	bios_aes.p = read_file("bios_aes.bin", &bios_aes.size, false, progress);
 	bios_mvs.p = read_file("bios_mvs.bin", &bios_mvs.size, false, progress);
 	board_sfix.p = read_file("sfix.bin", &board_sfix.size, false, progress); /* the MVS board's fix ROM */
+	if (board_sfix.p && board_sfix.size != 0x20000) { /* converted as a fixed 0x20000-byte ROM below */
+		fail("bad %s size", "sfix.bin");
+		return false;
+	}
 	if (!bios_aes.p && !bios_mvs.p) {
 		fail("missing %s", "bios_aes.bin / bios_mvs.bin");
 		return false;
@@ -359,7 +377,10 @@ bool loader_load(LoaderProgress progress, Uint32 sprite_cache_bytes) {
 
 	// Same post-load steps as gngeo's dr_load_game/dr_load_bios.
 	r->gfix_usage.size = r->game_sfix.size >> 5;
-	r->gfix_usage.p = malloc(r->gfix_usage.size);
+	if (!(r->gfix_usage.p = malloc(r->gfix_usage.size))) {
+		fail("out of memory for fix layer%s", "");
+		return false;
+	}
 	memory.fix_game_usage = r->gfix_usage.p;
 	if (board_sfix.p) convert_all_char(board_sfix.p, 0x20000, memory.fix_board_usage);
 	convert_all_char(r->game_sfix.p, r->game_sfix.size, memory.fix_game_usage);
