@@ -972,6 +972,112 @@ public class MainWindowTests
         }
     }
 
+    static CiaJob StubJob(string path, string dir) => new()
+    {
+        RomZip = path,
+        RomName = Path.GetFileNameWithoutExtension(path).ToLowerInvariant(),
+        Title = "Stub",
+        OutputDir = dir,
+        BiosZip = Path.Combine(dir, "neogeo.zip"),
+        Game = GameDb.Find("mslug"),
+    };
+
+    /// <summary>#436: creating the batch output folder fails; the click must report it, not end the app.</summary>
+    [AvaloniaFact]
+    public void AnUnwritableOutputFolderIsReportedInsteadOfThrowing()
+    {
+        string tmp = Path.Combine(Path.GetTempPath(), "neo3ds-out-fail-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            string blocker = Path.Combine(tmp, "blocker");
+            File.WriteAllText(blocker, "not a folder");
+            var window = new MainWindow();
+            window.CreateBatchJob = path => StubJob(path, tmp);
+            window.Show();
+            window.LoadRoms([Path.Combine(tmp, "one.zip"), Path.Combine(tmp, "two.zip")]);
+            window.FindControl<TextBox>("OutDirBox")!.Text = Path.Combine(blocker, "sub");
+
+            window.FindControl<Button>("BuildButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            PumpUntilVisible(() => window.LastDialog?.IsVisible == true, 5000);
+
+            Assert.NotNull(window.LastDialog);
+            Assert.Equal(Lang.L("실패", "Failed"), window.LastDialog!.Title);
+            string message = window.LastDialog.GetVisualDescendants().OfType<TextBlock>()
+                .Single(t => t.Name == "DialogText").Text ?? "";
+            Assert.False(string.IsNullOrWhiteSpace(message));
+            Assert.DoesNotContain(blocker, message); // the raw path is the log's, not the dialog's
+
+            window.LastDialog.Close();
+            PumpUntilVisible(() => window.FindControl<Button>("BuildButton")!.IsEnabled, 5000);
+            Assert.True(window.FindControl<Button>("BuildButton")!.IsEnabled);
+            window.Close();
+        }
+        finally
+        {
+            try { Directory.Delete(tmp, recursive: true); } catch { /* best effort */ }
+        }
+    }
+
+    /// <summary>#436: one game's preparation failure is counted and the rest still build; the
+    /// seam throws inside <c>ReserveBatchOutputName</c>, which runs in the per-item try.</summary>
+    [AvaloniaFact]
+    public void OneFailingBatchItemDoesNotStopTheOthers()
+    {
+        string tmp = Path.Combine(Path.GetTempPath(), "neo3ds-batch-fail-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var window = new MainWindow();
+            window.OpenFolder = _ => { };
+            window.CreateBatchJob = path => StubJob(path, tmp);
+            window.ReserveBatchOutputName = (job, _, _, _) =>
+                job.RomName == "bad" ? throw new InvalidOperationException("prepare failed") : job.RomName;
+            window.BuildBatchJob = (job, _) =>
+            {
+                string result = Path.Combine(job.OutputDir, job.OutputName + ".cia");
+                File.WriteAllText(result, job.RomZip);
+                return result;
+            };
+            window.Show();
+            window.LoadRoms([Path.Combine(tmp, "good.zip"), Path.Combine(tmp, "bad.zip"), Path.Combine(tmp, "good2.zip")]);
+            window.FindControl<TextBox>("OutDirBox")!.Text = tmp;
+
+            window.FindControl<Button>("BuildButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            PumpUntilVisible(() => window.LastDialog?.IsVisible == true, 5000);
+
+            Assert.NotNull(window.LastDialog);
+            string message = string.Join("\n", window.LastDialog!.GetVisualDescendants().OfType<TextBlock>()
+                .Where(t => t.Name == "DialogText").Select(t => t.Text));
+            Assert.Contains(Lang.L("변환 실패 1개", "1 failed"), message);
+            Assert.Equal(2, Directory.GetFiles(tmp, "good*.cia", SearchOption.AllDirectories).Length);
+
+            window.LastDialog.Close();
+            PumpUntilVisible(() => window.FindControl<Button>("BuildButton")!.IsEnabled, 5000);
+            window.Close();
+        }
+        finally
+        {
+            try { Directory.Delete(tmp, recursive: true); } catch { /* best effort */ }
+        }
+    }
+
+    /// <summary>#436: an invalid picked path is logged and shown, not thrown from the drop handler.</summary>
+    [AvaloniaFact]
+    public void LoadRomsWithAnInvalidPathReportsInsteadOfThrowing()
+    {
+        var window = new MainWindow();
+        window.Show();
+
+        window.LoadRoms(["bad\0path.zip"]);
+        window.FlushLog();
+
+        string log = window.FindControl<TextBox>("LogBox")!.Text ?? "";
+        Assert.Contains(Lang.L("오류: ", "Error: "), log);
+        Assert.False(string.IsNullOrWhiteSpace(window.FindControl<TextBlock>("StatusText")!.Text));
+        window.Close();
+    }
+
     /// <summary>Pumps the dispatcher; the send dialog must not be closed by the test pump.</summary>
     static void PumpUntilVisible(Func<bool> done, int timeoutMs)
     {

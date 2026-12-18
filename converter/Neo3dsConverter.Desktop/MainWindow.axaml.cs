@@ -239,11 +239,20 @@ public partial class MainWindow : Window
 
     internal void LoadRoms(string[] zips)
     {
-        // #404: the same zip picked twice converts once.
-        var games = OutputFolder.Distinct(zips.Where(z => !IsBios(z))).OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase).ToArray();
-        if (games.Length == 1) LoadRom(games[0]);
-        else if (games.Length > 1) LoadBatch(games);
-        else if (zips.Length > 0) Log(Lang.L("neogeo.zip은 바이오스입니다. 게임 롬 zip을 선택하세요.", "neogeo.zip is the BIOS. Pick a game zip."));
+        try
+        {
+            // #404: the same zip picked twice converts once.
+            var games = OutputFolder.Distinct(zips.Where(z => !IsBios(z))).OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase).ToArray();
+            if (games.Length == 1) LoadRom(games[0]);
+            else if (games.Length > 1) LoadBatch(games);
+            else if (zips.Length > 0) Log(Lang.L("neogeo.zip은 바이오스입니다. 게임 롬 zip을 선택하세요.", "neogeo.zip is the BIOS. Pick a game zip."));
+        }
+        catch (Exception ex)
+        {
+            // #436: Distinct calls GetFullPath, which fails on a path the OS refuses.
+            Log(Lang.L("오류: ", "Error: ") + FailureText.LogLines(ex));
+            StatusText.Text = FailureText.Plain(ex);
+        }
     }
 
     void SetSingleFields(bool single)
@@ -287,8 +296,10 @@ public partial class MainWindow : Window
         RefreshPreview();
     }
 
-    internal Func<string, CiaJob> CreateBatchJob { get; set; } = path => CiaJob.FromRomZip(path);
+    internal Func<string, CiaJob> CreateBatchJob { get; set; } = path => CiaJob.TryFromRomZip(path);
     internal Func<CiaJob, bool, string>? BuildBatchJob { get; set; }
+    /// <summary>#436: a test replaces this to fail one item's preparation; it runs inside the per-item try.</summary>
+    internal Func<CiaJob, string, string, HashSet<string>, string> ReserveBatchOutputName { get; set; } = OutputFolder.ReserveBatchOutputName;
 
     void LoadBatch(string[] zips)
     {
@@ -299,7 +310,8 @@ public partial class MainWindow : Window
         {
             var j = CreateBatchJob(zip);
             batch.Add(j);
-            if (j.Game == null) Log($"  ✘ {j.ProblemText}" + (j.Failure != null ? $" ({FailureText.Raw(j.Failure)})" : ""));
+            // #436: a plain exception has no code, so its raw Problem is the log's detail.
+            if (j.Game == null) Log($"  ✘ {j.ProblemText}" + (j.Failure != null ? $" ({FailureText.Raw(j.Failure)})" : j.Problem != null ? $" ({j.Problem})" : ""));
             else if (j.BiosZip == null) Log($"  ✘ {j.RomName}: " + Lang.L("같은 폴더에 neogeo.zip 없음", "no neogeo.zip in the same folder"));
             else Log($"  ✔ {j.RomName}: {j.Title}");
         }
@@ -359,11 +371,12 @@ public partial class MainWindow : Window
         j.BannerImage = BannerImage;
         j.StartMvs = SelectedMvs;
         j.Region = SelectedRegion;
-        j.OutputDir = OutDir();
         SetBusy(true);
         var sw = Stopwatch.StartNew();
         try
         {
+            // #436: an unwritable output path throws here; it is reported like a build failure.
+            j.OutputDir = OutDir();
             string file = await Task.Run(() => pack ? new CiaBuilder(Log).BuildPack(j) : new CiaBuilder(Log).Build(j));
             if (!pack) AddBuilt(file, launcher: false);
             Log(Lang.L($"완료 ({sw.ElapsedMilliseconds} ms): {file}", $"Done ({sw.ElapsedMilliseconds} ms): {file}"));
@@ -383,7 +396,6 @@ public partial class MainWindow : Window
     async Task BuildBatchAsync(bool pack)
     {
         var jobs = batch.Where(Buildable).ToList();
-        string outDir = OutDir();
         string baseTitle = Title ?? "";
         var done = new List<string>();
         var files = new List<string>();
@@ -394,19 +406,29 @@ public partial class MainWindow : Window
         using var spare = ParallelLimit.ForBatch(); // #403: one core stays with the window
         try
         {
+            string outDir;
+            try { outDir = OutDir(); }
+            catch (Exception ex)
+            {
+                // #436: an unwritable output path must not escape the click handler.
+                Log(Lang.L("실패: ", "Failed: ") + FailureText.LogLines(ex));
+                await ShowDialog(Lang.L("실패", "Failed"), FailureText.Plain(ex));
+                return;
+            }
             for (int i = 0; i < jobs.Count; i++)
             {
                 var j = jobs[i];
                 j.StartMvs = SelectedMvs;
                 j.Region = SelectedRegion;
                 j.OutputDir = outDir;
-                j.OutputName = OutputFolder.ReserveBatchOutputName(j, outDir, extension, reservedNames);
                 Title = ProgressTitle(i + 1, jobs.Count, j.RomName, baseTitle);
                 Log("");
                 Log($"[{i + 1}/{jobs.Count}] {j.RomName} - {j.Title}");
                 bool completed = false;
                 try
                 {
+                    // #436: per-item preparation inside the try, so one failure counts that game failed.
+                    j.OutputName = ReserveBatchOutputName(j, outDir, extension, reservedNames);
                     string file = await Task.Run(() => BuildBatchJob != null
                         ? BuildBatchJob(j, pack)
                         : pack ? new CiaBuilder(Log).BuildPack(j) : new CiaBuilder(Log).Build(j));
@@ -424,7 +446,14 @@ public partial class MainWindow : Window
                 }
             }
             // #404: two or more results go into one batch folder under the output folder.
-            var gathered = OutputFolder.Gather(outDir, files, DateTime.Now);
+            OutputFolder.Result gathered;
+            try { gathered = OutputFolder.Gather(outDir, files, DateTime.Now); }
+            catch (Exception ex)
+            {
+                // #436: a path the folder cannot be made from still shows the done window, with a warning.
+                Log(Lang.L("실패: ", "Failed: ") + FailureText.LogLines(ex));
+                gathered = new OutputFolder.Result(null, files, FailureText.Plain(ex));
+            }
             if (!pack) foreach (var file in gathered.Paths) AddBuilt(file, launcher: false); // the moved CIAs stay sendable
             Log("");
             Log(Lang.L($"끝: 성공 {done.Count}개, 실패 {failed.Count}개", $"Finished: {done.Count} built, {failed.Count} failed"));
