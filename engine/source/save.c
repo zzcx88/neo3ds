@@ -19,16 +19,26 @@ static Uint8 pending[sizeof memory.sram]; /* the copy the thread writes */
 static Thread thread;
 static LightEvent wake, idle;
 static volatile bool quit;
+static volatile bool write_ok; /* the thread's last write reached the file */
 static int frames;
 
-static void write_file(const Uint8 *data) {
-	char path[64];
+// Writes through "<path>.tmp" and renames it over the save, like savestate.c: a half-written file
+// never replaces a good one, and the target only changes once every byte reached the card.
+static bool write_file(const Uint8 *data) {
+	char path[64], tmp[68];
 	sd_game_file(path, sizeof path, "saves", ".sram");
+	snprintf(tmp, sizeof tmp, "%s.tmp", path);
 	sd_make_data_dir("saves");
-	FILE *f = fopen(path, "wb");
-	if (!f) return;
-	fwrite(data, sizeof memory.sram, 1, f);
-	fclose(f);
+	FILE *f = fopen(tmp, "wb");
+	if (!f) return false;
+	bool ok = fwrite(data, sizeof memory.sram, 1, f) == 1;
+	if (fclose(f) != 0) ok = false; /* not short-circuited: the file is closed either way */
+	if (!ok) {
+		remove(tmp);
+		return false;
+	}
+	remove(path); /* the old save goes only once the new one is complete */
+	return rename(tmp, path) == 0;
 }
 
 static void writer(void *arg) {
@@ -36,9 +46,17 @@ static void writer(void *arg) {
 	for (;;) {
 		LightEvent_Wait(&wake);
 		if (quit) break;
-		write_file(pending);
+		write_ok = write_file(pending);
 		LightEvent_Signal(&idle);
 	}
+}
+
+// Only the main thread touches saved, so it takes the thread's copy over by itself once the write
+// is confirmed. A failed write leaves saved alone, which makes the next check write the RAM again.
+static void fold_write(void) {
+	if (!write_ok) return;
+	memcpy(saved, pending, sizeof saved);
+	write_ok = false;
 }
 
 void save_load(void) {
@@ -63,18 +81,19 @@ void save_frame(void) {
 	if (++frames < CHECK_FRAMES) return;
 	frames = 0;
 	if (!thread || !LightEvent_TryWait(&idle)) return; /* the last write is still going */
+	fold_write();
 	if (!memcmp(saved, memory.sram, sizeof saved)) return;
-	memcpy(saved, memory.sram, sizeof saved);
-	memcpy(pending, saved, sizeof pending);
+	memcpy(pending, memory.sram, sizeof pending);
 	LightEvent_Clear(&idle);
 	LightEvent_Signal(&wake);
 }
 
 void save_flush(void) {
 	if (thread) LightEvent_Wait(&idle);
+	fold_write(); /* a finished background write counts before the synchronous one */
 	if (!memcmp(saved, memory.sram, sizeof saved)) return;
+	if (!write_file(memory.sram)) return; /* saved stays old, so the next check writes again */
 	memcpy(saved, memory.sram, sizeof saved);
-	write_file(saved);
 }
 
 void save_exit(void) {
